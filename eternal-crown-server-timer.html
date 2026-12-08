@@ -85,10 +85,41 @@ a.card small{display:block;color:var(--dim);font-weight:600;font-size:.85rem;mar
 .mn .dot{position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:var(--bg);border:2px solid var(--c)}
 .mn.reached .dot{background:var(--c);box-shadow:0 0 12px var(--c)}
 @media (max-width:560px){.sep{display:none}.card{flex-direction:column;align-items:stretch;gap:6px}.t{min-width:0;text-align:left}}
+body{position:relative}
+.tr{position:absolute;top:12px;right:12px;z-index:10}
+.tr select{font-family:'Cinzel',serif;font-size:.62rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);background:rgba(22,17,46,.9);border:1px solid var(--gold);border-radius:999px;padding:7px 10px;cursor:pointer;max-width:150px}
+.tr select:hover,.tr select:focus-visible{box-shadow:0 0 12px -2px var(--gold);outline:none}
+.tr select option{background:var(--panel);color:var(--text)}
+/* hide Google's injected banner/tooltips and the stock widget */
+#gt-el{display:none}
+.skiptranslate>iframe,iframe.skiptranslate,#goog-gt-tt,.goog-te-balloon-frame{display:none!important}
+body{top:0!important}
+@media (max-width:560px){.hero{padding-top:34px}}
 </style>
 </head>
 <body>
 <div class="wrap">
+  <div class="tr notranslate" translate="no">
+  <select id="lang" aria-label="Translate page">
+    <option value="">🌐 Translate</option>
+    <option value="">English (original)</option>
+    <option value="es">Español</option>
+    <option value="fr">Français</option>
+    <option value="de">Deutsch</option>
+    <option value="pt">Português</option>
+    <option value="it">Italiano</option>
+    <option value="ru">Русский</option>
+    <option value="tr">Türkçe</option>
+    <option value="ar">العربية</option>
+    <option value="id">Bahasa Indonesia</option>
+    <option value="vi">Tiếng Việt</option>
+    <option value="th">ไทย</option>
+    <option value="ja">日本語</option>
+    <option value="ko">한국어</option>
+    <option value="zh-CN">简体中文</option>
+  </select>
+</div>
+<div id="gt-el"></div>
   <div class="hero">
     <h1 id="ttl"><span class="emb"><svg width="64" height="48" viewBox="0 0 64 48" aria-hidden="true"><path d="M6 40 L2 12 L19 26 L32 6 L45 26 L62 12 L58 40Z" fill="#f2c14e" stroke="#fff1b8" stroke-width="1.5" stroke-linejoin="round"/><rect x="6" y="40" width="52" height="5" rx="1.5" fill="#b9822a"/><circle cx="2" cy="11" r="3" fill="#fff1b8"/><circle cx="32" cy="5" r="3.5" fill="#fff1b8"/><circle cx="62" cy="11" r="3" fill="#fff1b8"/></svg><span class="nm">Eternal Crown</span></span><i class="sep" aria-hidden="true">&#9670;</i><span class="emb sea"><svg width="64" height="48" viewBox="0 0 64 48" aria-hidden="true"><path d="M32 41 L6 27 Q2 13 17 9 Q24 4 32 6 Q40 4 47 9 Q62 13 58 27Z" fill="#3aa9e0" stroke="#e2f8ff" stroke-width="1.5" stroke-linejoin="round"/><path d="M32 41 L13 12 M32 41 L23 7 M32 41 L32 6 M32 41 L41 7 M32 41 L51 12" stroke="#17639e" stroke-width="1.5" stroke-linecap="round" fill="none"/><rect x="22" y="40" width="20" height="5" rx="1.5" fill="#17639e"/><circle cx="32" cy="5" r="3.5" fill="#e2f8ff"/><circle cx="3" cy="14" r="3" fill="#e2f8ff"/><circle cx="61" cy="14" r="3" fill="#e2f8ff"/><path d="M2 46 Q9 42 16 46 T30 46" stroke="#5fd0f5" stroke-width="1.5" fill="none" stroke-linecap="round" opacity=".8"/><path d="M34 46 Q41 42 48 46 T62 46" stroke="#5fd0f5" stroke-width="1.5" fill="none" stroke-linecap="round" opacity=".8"/></svg><span class="nm sea">Shellshore</span></span></h1>
     <div class="sub" id="sub">Season Timer</div>
@@ -117,7 +148,7 @@ a.card small{display:block;color:var(--dim);font-weight:600;font-size:.85rem;mar
   <div class="sec evt" id="sec-events"><h2>Server Events</h2><div class="hint">One-time milestones</div><div class="rule"></div><div id="events"></div></div>
   <div class="sec dgn" id="sec-dungeons"><h2>Dungeons</h2><div class="hint">Tap to expand</div><div class="rule"></div><div id="dungeons"></div></div>
   <div class="sec ssn" id="sec-seasonal"><h2>Seasonal Events</h2><div class="hint">Limited-time events</div><div class="rule"></div><div id="seasonal"></div></div>
-  <div class="sec gft" id="sec-codes"><h2>Gift Codes</h2><div class="hint">Tap to copy</div><div class="rule"></div><div id="codes"></div>
+  <div id="codes" translate="no"><div class="sec gft" id="sec-codes"><h2>Gift Codes</h2><div class="hint">Tap to copy</div><div class="rule"></div><div id="codes"></div></div>
     <p class="gc-note">Using an Apple device? <a href="https://webcp01.boltray.com/zjcs/act/202607/exch/" target="_blank" rel="noopener noreferrer">Redeem here</a></p></div>
   <div class="sec lnk" id="sec-links"><h2>Helpful Links</h2><div class="hint">Guides &amp; tools</div><div class="rule"></div><div id="links"></div></div>
 </div>
@@ -285,6 +316,16 @@ el("codes").addEventListener("click", async ev=>{
 el("links").innerHTML = LINKS.filter(l=>/^https?:\/\//i.test(l.url)).map(l=>
   '<a class="card" href="'+esc(l.url)+'" target="_blank" rel="noopener noreferrer">&#9818; '+esc(l.name)+(l.note?'<small>'+esc(l.note)+'</small>':'')+'</a>').join("");
 tick(); setInterval(tick, 1000);
+  function googleTranslateElementInit(){
+  new google.translate.TranslateElement({pageLanguage:"en",autoDisplay:false},"gt-el");
+}
+el("lang").addEventListener("change", e=>{
+  const combo = document.querySelector("select.goog-te-combo");
+  if (!combo) return;
+  combo.value = e.target.value;
+  combo.dispatchEvent(new Event("change"));
+});
+  <script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit" async></script>
 </script>
 </body>
 </html>
