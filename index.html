@@ -17,14 +17,13 @@ html{background:var(--bg);height:100%}
 body{margin:0;min-height:100%;display:flex;align-items:center;justify-content:center;padding:28px 16px;color:var(--text);font-family:'Cormorant Garamond',Georgia,serif;font-weight:600;
 background:radial-gradient(ellipse at 20% -10%,rgba(65,25,15,.75),transparent 55%),radial-gradient(ellipse at 80% -10%,rgba(42,22,89,.85),transparent 55%),radial-gradient(ellipse at 50% 110%,rgba(27,44,92,.7),transparent 60%),var(--bg)}
 .wrap{width:100%;max-width:520px;text-align:center}
-.crest{filter:drop-shadow(0 0 14px rgba(242,193,78,.55))}
 h1{font-family:'Cinzel',Georgia,serif;font-weight:800;margin:10px 0 4px;font-size:clamp(1.8rem,8vw,2.8rem);letter-spacing:.16em;text-transform:uppercase;background:linear-gradient(180deg,var(--gold2),var(--gold) 60%,#b9822a);-webkit-background-clip:text;background-clip:text;color:transparent}
 .sub{color:var(--dim);font-size:.8rem;letter-spacing:.3em;text-transform:uppercase;margin:0 0 30px}
 .rule{height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);margin:0 auto 28px;max-width:300px}
 .btns{display:flex;flex-direction:column;gap:16px}
 .btn{display:block;text-decoration:none;font-family:'Cinzel',Georgia,serif;font-weight:800;font-size:clamp(1.2rem,5.5vw,1.7rem);letter-spacing:.18em;text-transform:uppercase;color:var(--c);padding:22px 16px;border:1px solid var(--c);border-left:4px solid var(--c);border-radius:14px;background:linear-gradient(180deg,var(--panel),#0c0f22);box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 12%,transparent),0 0 36px -10px var(--c);transition:transform .15s,box-shadow .15s,color .15s}
 .btn:hover,.btn:focus-visible{color:var(--text);transform:translateY(-2px);box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 22%,transparent),0 0 44px -6px var(--c);outline:none}
-.btn small{display:block;margin-top:6px;font-family:'Cormorant Garamond',Georgia,serif;font-weight:600;font-size:.8rem;letter-spacing:.3em;color:var(--dim)}
+.btn small{display:block;margin-top:8px;font-family:'Cormorant Garamond',Georgia,serif;font-weight:600;font-size:.85rem;line-height:1.5;letter-spacing:.18em;color:var(--dim)}
 .n41{--c:var(--frost)}
 .n47{--c:var(--gold)}
 @media (prefers-reduced-motion:reduce){.btn{transition:none}.btn:hover,.btn:focus-visible{transform:none}}
@@ -32,13 +31,13 @@ h1{font-family:'Cinzel',Georgia,serif;font-weight:800;margin:10px 0 4px;font-siz
 </head>
 <body>
 <div class="wrap">
-  <svg class="crest" width="64" height="48" viewBox="0 0 64 48" aria-hidden="true"><path d="M6 40 L2 12 L19 26 L32 6 L45 26 L62 12 L58 40Z" fill="#f2c14e" stroke="#fff1b8" stroke-width="1.5" stroke-linejoin="round"/><rect x="6" y="40" width="52" height="5" rx="1.5" fill="#b9822a"/><circle cx="2" cy="11" r="3" fill="#fff1b8"/><circle cx="32" cy="5" r="3.5" fill="#bfe8ff"/><circle cx="62" cy="11" r="3" fill="#fff1b8"/></svg>
   <h1>Server Timers</h1>
   <p class="sub">Choose your Nexus</p>
   <div class="rule"></div>
+  <!-- To add a server, add " &middot; Name" inside the <small> tag of its Nexus button. -->
   <nav class="btns" aria-label="Server timers">
-    <a class="btn n41" href="snowlotus-server-timer.html">Nexus 41<small>Snowlotus</small></a>
-    <a class="btn n47" href="eternal-crown-server-timer.html">Nexus 47<small>Eternal Crown</small></a>
+    <a class="btn n41" href="snowlotus-server-timer.html">Nexus 41<small>Snowlotus &middot; Mapledawn &middot; Sunmist Vale &middot; Flame Dancer</small></a>
+    <a class="btn n47" href="eternal-crown-server-timer.html">Nexus 47<small>Eternal Crown &middot; Shellshore</small></a>
   </nav>
 </div>
 </body>
