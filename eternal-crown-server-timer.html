@@ -85,6 +85,8 @@ a.card small{display:block;color:var(--dim);font-weight:600;font-size:.85rem;mar
 .mn .dot{position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:var(--bg);border:2px solid var(--c)}
 .mn.reached .dot{background:var(--c);box-shadow:0 0 12px var(--c)}
 @media (max-width:560px){.sep{display:none}.card{flex-direction:column;align-items:stretch;gap:6px}.t{min-width:0;text-align:left}}
+
+/* ===== Translate button (static top right, scrolls away with page) ===== */
 body{position:relative}
 .tr{position:absolute;top:12px;right:12px;z-index:10}
 .tr select{font-family:'Cinzel',serif;font-size:.62rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);background:rgba(22,17,46,.9);border:1px solid var(--gold);border-radius:999px;padding:7px 10px;cursor:pointer;max-width:150px}
@@ -100,26 +102,26 @@ body{top:0!important}
 <body>
 <div class="wrap">
   <div class="tr notranslate" translate="no">
-  <select id="lang" aria-label="Translate page">
-    <option value="">🌐 Translate</option>
-    <option value="">English (original)</option>
-    <option value="es">Español</option>
-    <option value="fr">Français</option>
-    <option value="de">Deutsch</option>
-    <option value="pt">Português</option>
-    <option value="it">Italiano</option>
-    <option value="ru">Русский</option>
-    <option value="tr">Türkçe</option>
-    <option value="ar">العربية</option>
-    <option value="id">Bahasa Indonesia</option>
-    <option value="vi">Tiếng Việt</option>
-    <option value="th">ไทย</option>
-    <option value="ja">日本語</option>
-    <option value="ko">한국어</option>
-    <option value="zh-CN">简体中文</option>
-  </select>
-</div>
-<div id="gt-el"></div>
+    <select id="lang" aria-label="Translate page">
+      <option value="">🌐 Translate</option>
+      <option value="">English (original)</option>
+      <option value="es">Español</option>
+      <option value="fr">Français</option>
+      <option value="de">Deutsch</option>
+      <option value="pt">Português</option>
+      <option value="it">Italiano</option>
+      <option value="ru">Русский</option>
+      <option value="tr">Türkçe</option>
+      <option value="ar">العربية</option>
+      <option value="id">Bahasa Indonesia</option>
+      <option value="vi">Tiếng Việt</option>
+      <option value="th">ไทย</option>
+      <option value="ja">日本語</option>
+      <option value="ko">한국어</option>
+      <option value="zh-CN">简体中文</option>
+    </select>
+  </div>
+  <div id="gt-el"></div>
   <div class="hero">
     <h1 id="ttl"><span class="emb"><svg width="64" height="48" viewBox="0 0 64 48" aria-hidden="true"><path d="M6 40 L2 12 L19 26 L32 6 L45 26 L62 12 L58 40Z" fill="#f2c14e" stroke="#fff1b8" stroke-width="1.5" stroke-linejoin="round"/><rect x="6" y="40" width="52" height="5" rx="1.5" fill="#b9822a"/><circle cx="2" cy="11" r="3" fill="#fff1b8"/><circle cx="32" cy="5" r="3.5" fill="#fff1b8"/><circle cx="62" cy="11" r="3" fill="#fff1b8"/></svg><span class="nm">Eternal Crown</span></span><i class="sep" aria-hidden="true">&#9670;</i><span class="emb sea"><svg width="64" height="48" viewBox="0 0 64 48" aria-hidden="true"><path d="M32 41 L6 27 Q2 13 17 9 Q24 4 32 6 Q40 4 47 9 Q62 13 58 27Z" fill="#3aa9e0" stroke="#e2f8ff" stroke-width="1.5" stroke-linejoin="round"/><path d="M32 41 L13 12 M32 41 L23 7 M32 41 L32 6 M32 41 L41 7 M32 41 L51 12" stroke="#17639e" stroke-width="1.5" stroke-linecap="round" fill="none"/><rect x="22" y="40" width="20" height="5" rx="1.5" fill="#17639e"/><circle cx="32" cy="5" r="3.5" fill="#e2f8ff"/><circle cx="3" cy="14" r="3" fill="#e2f8ff"/><circle cx="61" cy="14" r="3" fill="#e2f8ff"/><path d="M2 46 Q9 42 16 46 T30 46" stroke="#5fd0f5" stroke-width="1.5" fill="none" stroke-linecap="round" opacity=".8"/><path d="M34 46 Q41 42 48 46 T62 46" stroke="#5fd0f5" stroke-width="1.5" fill="none" stroke-linecap="round" opacity=".8"/></svg><span class="nm sea">Shellshore</span></span></h1>
     <div class="sub" id="sub">Season Timer</div>
@@ -135,20 +137,20 @@ body{top:0!important}
   </nav>
   <div class="panel">
     <div class="day" id="daylbl">Season Day</div>
-    <div class="daynum" id="day">--</div>
-    <div class="clock">
+    <div class="daynum" id="day" translate="no">--</div>
+    <div class="clock" translate="no">
       <div class="cell"><b id="h">--</b><span>Hours</span></div>
       <div class="cell"><b id="m">--</b><span>Minutes</span></div>
       <div class="cell"><b id="s">--</b><span>Seconds</span></div>
     </div>
-    <div class="next"><div id="server"></div><div id="next"></div></div>
+    <div class="next"><div><span id="serverLbl"></span> <span id="serverT" translate="no"></span></div><div><span id="nextLbl"></span> <span id="nextT" translate="no"></span></div></div>
   </div>
   <div class="sec mls" id="sec-milestones"><h2>Milestones</h2><div class="hint">Level progression</div><div class="rule"></div><div class="tl-track" id="milestones"></div></div>
   <div class="sec rec" id="sec-recurring"><h2>Recurring Events</h2><div class="hint">Repeats on a cycle</div><div class="rule"></div><div id="recurring"></div></div>
   <div class="sec evt" id="sec-events"><h2>Server Events</h2><div class="hint">One-time milestones</div><div class="rule"></div><div id="events"></div></div>
   <div class="sec dgn" id="sec-dungeons"><h2>Dungeons</h2><div class="hint">Tap to expand</div><div class="rule"></div><div id="dungeons"></div></div>
   <div class="sec ssn" id="sec-seasonal"><h2>Seasonal Events</h2><div class="hint">Limited-time events</div><div class="rule"></div><div id="seasonal"></div></div>
-  <div id="codes" translate="no"><div class="sec gft" id="sec-codes"><h2>Gift Codes</h2><div class="hint">Tap to copy</div><div class="rule"></div><div id="codes"></div></div>
+  <div class="sec gft" id="sec-codes"><h2>Gift Codes</h2><div class="hint">Tap to copy</div><div class="rule"></div><div id="codes" translate="no"></div>
     <p class="gc-note">Using an Apple device? <a href="https://webcp01.boltray.com/zjcs/act/202607/exch/" target="_blank" rel="noopener noreferrer">Redeem here</a></p></div>
   <div class="sec lnk" id="sec-links"><h2>Helpful Links</h2><div class="hint">Guides &amp; tools</div><div class="rule"></div><div id="links"></div></div>
 </div>
@@ -231,8 +233,20 @@ const pad = x => String(x).padStart(2,"0");
 function split(ms){ let s = Math.max(0, Math.floor(ms/1000)); const d = Math.floor(s/86400); s%=86400; const h = Math.floor(s/3600); s%=3600; return {d,h,m:Math.floor(s/60),s:s%60}; }
 const esc = v => String(v).replace(/[&<>"]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const fmt = ms => { const r = split(ms); return r.d+"d "+pad(r.h)+"h "+pad(r.m)+"m "+pad(r.s)+"s"; };
-const card = (name,label,txt,cls) => '<div class="card'+(cls?' '+cls:'')+'"><div><div class="n">'+esc(name)+'</div><div class="d">'+label+'</div></div><div class="t">'+txt+'</div></div>';
+const card = (name,label,txt,cls) => '<div class="card'+(cls?' '+cls:'')+'"><div><div class="n">'+esc(name)+'</div><div class="d">'+label+'</div></div><div class="t" translate="no">'+txt+'</div></div>';
 const el = id => document.getElementById(id);
+// writes only when OUR value changed, so translated text isn't overwritten each second
+const setText = (n,v) => { v = String(v); if (n._v !== v){ n._v = v; n.textContent = v; } };
+function renderCards(id, items){
+  const box = el(id);
+  const key = items.map(i=>i.name+"|"+i.label+"|"+i.cls).join("§");
+  if (box._key !== key){
+    box._key = key;
+    box.innerHTML = items.map(i=>card(i.name,i.label,"",i.cls)).join("");
+  }
+  const ts = box.querySelectorAll(".t");
+  items.forEach((i,k)=>setText(ts[k], i.txt));
+}
 el("sub").textContent = "Season " + SEASON_NUMBER + " Timer";
 document.title = "Eternal Crown & Shellshore · Season " + SEASON_NUMBER + " Timer";
 
@@ -245,41 +259,45 @@ function tick(){
   const now = Date.now(), n = currentDay(now);
   if (n < 1){
     const r = split(dayStart(1) - now);
-    el("daylbl").textContent = "Season Starts In (Days)";
-    el("day").textContent = r.d; el("h").textContent = pad(r.h); el("m").textContent = pad(r.m); el("s").textContent = pad(r.s);
-    el("next").textContent = "Day 1 dawns in " + fmt(dayStart(1) - now);
+    setText(el("daylbl"),"Season Starts In (Days)");
+    setText(el("day"),r.d); setText(el("h"),pad(r.h)); setText(el("m"),pad(r.m)); setText(el("s"),pad(r.s));
+    setText(el("nextLbl"),"Day 1 dawns in"); setText(el("nextT"),fmt(dayStart(1) - now));
   } else {
     const t = split(now - dayStart(n)), nx = split(dayStart(n+1) - now);
-    el("daylbl").textContent = "Season Day";
-    el("day").textContent = n; el("h").textContent = pad(t.h); el("m").textContent = pad(t.m); el("s").textContent = pad(t.s);
-    el("next").textContent = "Day "+(n+1)+" begins in "+pad(nx.h)+":"+pad(nx.m)+":"+pad(nx.s);
+    setText(el("daylbl"),"Season Day");
+    setText(el("day"),n); setText(el("h"),pad(t.h)); setText(el("m"),pad(t.m)); setText(el("s"),pad(t.s));
+    setText(el("nextLbl"),"Day "+(n+1)+" begins in"); setText(el("nextT"),pad(nx.h)+":"+pad(nx.m)+":"+pad(nx.s));
   }
   const sv = now - SERVER_MS;
-  el("server").textContent = sv < 0 ? "Server launches in "+fmt(-sv) : "Eternal Crown total server time: "+fmt(sv);
+  setText(el("serverLbl"), sv < 0 ? "Server launches in" : "Eternal Crown total server time:");
+  setText(el("serverT"), fmt(Math.abs(sv)));
   document.querySelectorAll("#milestones [data-day]").forEach(x=>x.classList.toggle("reached", n >= +x.dataset.day));
 
   const rec = RECURRING.map(e=>({e,d:nextOccurrence(e,n,now)})).sort((a,b)=>dayStart(a.d)-dayStart(b.d));
-  el("recurring").innerHTML = rec.map(x=>card(x.e.name,"Next: Day "+x.d+" &middot; every "+x.e.every+" days",fmt(dayStart(x.d)-now),"")).join("");
-  el("events").innerHTML = [...EVENTS].sort((a,b)=>a.day-b.day).map(e=>{
+  renderCards("recurring", rec.map(x=>({name:x.e.name,label:"Next: Day "+x.d+" &middot; every "+x.e.every+" days",cls:"",txt:fmt(dayStart(x.d)-now)})));
+
+  renderCards("events", [...EVENTS].sort((a,b)=>a.day-b.day).map(e=>{
     const diff = dayStart(e.day) - now;
-    return card(e.name,"Day "+e.day, diff<=0 ? "Underway!" : fmt(diff), diff<=0 ? "done" : "");
-  }).join("");
-  el("seasonal").innerHTML = [...SEASONAL].sort((a,b)=>dateTime(a.start)-dateTime(b.start)).map(s=>{
+    return {name:e.name,label:"Day "+e.day,cls:diff<=0?"done":"",txt:diff<=0?"Underway!":fmt(diff)};
+  }));
+
+  renderCards("seasonal", [...SEASONAL].sort((a,b)=>dateTime(a.start)-dateTime(b.start)).map(s=>{
     const st = dateTime(s.start), en = dateTime(s.end), endTxt = "Ends "+fmtDate(s.end);
-    if (now < st) return card(s.name,"Starts "+fmtDate(s.start)+" &middot; "+endTxt,fmt(st-now),"");
-    if (now < en) return card(s.name,"Live &middot; "+endTxt,fmt(en-now),"live");
-    return card(s.name,"Ended "+fmtDate(s.end),"Ended","done");
-  }).join("");
+    if (now < st) return {name:s.name,label:"Starts "+fmtDate(s.start)+" &middot; "+endTxt,cls:"",txt:fmt(st-now)};
+    if (now < en) return {name:s.name,label:"Live &middot; "+endTxt,cls:"live",txt:fmt(en-now)};
+    return {name:s.name,label:"Ended "+fmtDate(s.end),cls:"done",txt:"Ended"};
+  }));
+
   document.querySelectorAll("#codes .gc").forEach(x=>{
     const t = +x.dataset.exp, ex = x.querySelector(".ex"), b = x.querySelector("button");
-    if (!t){ ex.textContent = "No expiry listed"; return; }
+    if (!t){ setText(ex,"No expiry listed"); return; }
     const diff = t - now;
-    if (diff <= 0){ if (!x.classList.contains("exp")){ x.classList.add("exp"); b.disabled = true; b.textContent = "Expired"; } ex.textContent = "Expired " + x.dataset.date; }
-    else { const r = split(diff); ex.textContent = "Expires "+x.dataset.date+" · "+(r.d>0 ? r.d+"d "+pad(r.h)+"h" : pad(r.h)+"h "+pad(r.m)+"m")+" left"; }
+    if (diff <= 0){ if (!x.classList.contains("exp")){ x.classList.add("exp"); b.disabled = true; b.textContent = "Expired"; } setText(ex,"Expired " + x.dataset.date); }
+    else { const r = split(diff); setText(ex,"Expires "+x.dataset.date+" · "+(r.d>0 ? r.d+"d "+pad(r.h)+"h" : pad(r.h)+"h "+pad(r.m)+"m")+" left"); }
   });
   document.querySelectorAll("#dungeons [data-day]").forEach(s=>{
     const diff = dayStart(+s.dataset.day) - now;
-    s.textContent = diff <= 0 ? "Open" : fmt(diff);
+    setText(s, diff <= 0 ? "Open" : fmt(diff));
   });
 }
 
@@ -288,7 +306,7 @@ el("milestones").innerHTML = MILESTONES.map(m=>
 
 el("dungeons").innerHTML = DUNGEONS.map(d=>{
   const rows = (d.info||[]).map(r=>'<dt>'+esc(r[0])+'</dt><dd>'+esc(r[1])+'</dd>').join("");
-  return '<details class="dg"><summary><div><div class="n">'+esc(d.name)+'</div><div class="d">Opens Day '+esc(d.day)+'</div></div><div class="st"><span data-day="'+esc(d.day)+'"></span></div></summary><div class="body">'+(d.desc?'<p>'+esc(d.desc)+'</p>':'')+(rows?'<dl>'+rows+'</dl>':'')+'</div></details>';
+  return '<details class="dg"><summary><div><div class="n">'+esc(d.name)+'</div><div class="d">Opens Day '+esc(d.day)+'</div></div><div class="st"><span translate="no" data-day="'+esc(d.day)+'"></span></div></summary><div class="body">'+(d.desc?'<p>'+esc(d.desc)+'</p>':'')+(rows?'<dl>'+rows+'</dl>':'')+'</div></details>';
 }).join("");
 
 (function(){
@@ -297,7 +315,7 @@ el("dungeons").innerHTML = DUNGEONS.map(d=>{
   const rank = x => (!isNaN(x.t) && x.t <= now0) ? 2 : (isNaN(x.t) ? 1 : 0);
   list.sort((a,b)=>rank(a)-rank(b) || (isNaN(a.t)?0:a.t)-(isNaN(b.t)?0:b.t));
   el("codes").innerHTML = list.map(x=>
-    '<div class="gc" data-exp="'+(isNaN(x.t)?'':x.t)+'" data-date="'+esc(fmtDate(x.g.expires))+'"><div class="info"><div class="code">'+esc(x.g.code)+'</div>'+(x.g.reward?'<div>'+esc(x.g.reward)+'</div>':'')+'<div class="ex"></div></div><button type="button" data-code="'+esc(x.g.code)+'">Copy</button></div>').join("");
+    '<div class="gc" data-exp="'+(isNaN(x.t)?'':x.t)+'" data-date="'+esc(fmtDate(x.g.expires))+'"><div class="info"><div class="code">'+esc(x.g.code)+'</div>'+(x.g.reward?'<div>'+esc(x.g.reward)+'</div>':'')+'<div class="ex" translate="no"></div></div><button type="button" data-code="'+esc(x.g.code)+'">Copy</button></div>').join("");
 })();
 async function copyCode(text){
   try { await navigator.clipboard.writeText(text); return true; }
@@ -316,7 +334,9 @@ el("codes").addEventListener("click", async ev=>{
 el("links").innerHTML = LINKS.filter(l=>/^https?:\/\//i.test(l.url)).map(l=>
   '<a class="card" href="'+esc(l.url)+'" target="_blank" rel="noopener noreferrer">&#9818; '+esc(l.name)+(l.note?'<small>'+esc(l.note)+'</small>':'')+'</a>').join("");
 tick(); setInterval(tick, 1000);
-  function googleTranslateElementInit(){
+
+// ===== Google Translate =====
+function googleTranslateElementInit(){
   new google.translate.TranslateElement({pageLanguage:"en",autoDisplay:false},"gt-el");
 }
 el("lang").addEventListener("change", e=>{
@@ -326,6 +346,6 @@ el("lang").addEventListener("change", e=>{
   combo.dispatchEvent(new Event("change"));
 });
 </script>
-  <script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit" async></script>
+<script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit" async></script>
 </body>
 </html>
