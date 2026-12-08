@@ -104,7 +104,7 @@ body{top:0!important}
   <div class="tr notranslate" translate="no">
     <select id="lang" aria-label="Translate page">
       <option value="">🌐 Translate</option>
-      <option value="">English (original)</option>
+      <option value="en">English (original)</option>
       <option value="es">Español</option>
       <option value="fr">Français</option>
       <option value="de">Deutsch</option>
@@ -339,10 +339,30 @@ tick(); setInterval(tick, 1000);
 function googleTranslateElementInit(){
   new google.translate.TranslateElement({pageLanguage:"en",autoDisplay:false},"gt-el");
 }
+function clearTranslateCookie(){
+  const past = "googtrans=;expires=Thu, 01 Jan 1970 00:00:00 UTC;path=/";
+  const h = location.hostname;
+  document.cookie = past;
+  document.cookie = past + ";domain=" + h;
+  document.cookie = past + ";domain=." + h;
+}
+// show the active language in the dropdown after a translated page loads
+(function(){
+  const m = /(?:^|;\s*)googtrans=\/[^/]+\/([^;]+)/.exec(document.cookie);
+  if (m){ const lang = decodeURIComponent(m[1]); if ([...el("lang").options].some(o=>o.value===lang)) el("lang").value = lang; }
+})();
 el("lang").addEventListener("change", e=>{
+  const v = e.target.value;
+  if (v === "en"){
+    // Google's own "restore" is unreliable, so drop its cookie and reload the original page
+    clearTranslateCookie();
+    location.reload();
+    return;
+  }
+  if (!v) return;
   const combo = document.querySelector("select.goog-te-combo");
   if (!combo) return;
-  combo.value = e.target.value;
+  combo.value = v;
   combo.dispatchEvent(new Event("change"));
 });
 </script>
