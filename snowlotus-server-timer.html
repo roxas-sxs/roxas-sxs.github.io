@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#080d1c">
+<title>Season Timer</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Cinzel+Decorative:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#080d1c;--bg2:#1b2c5c;--bg3:#41190f;--panel:#101935;--cell:#070b18;--text:#eaf3ff;--dim:#8fa3c7;--frost:#bfe8ff;--ember:#ff9d4d;
+--c-ms:#ff8fc0;--c-rec:#6fd6f5;--c-evt:#ff8a3d;--c-dgn:#b69cff;--c-ssn:#6fe3b0;--c-gift:#e4ecff;--c-link:#f4cf6b;
+color-scheme:dark;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#080d1c;--bg2:#1b2c5c;--bg3:#41190f;--panel:#101935;--cell:#070b18;--text:#eaf3ff;--dim:#8fa3c7}}
+:root[data-theme="dark"]{--bg:#080d1c;--bg2:#1b2c5c;--bg3:#41190f;--panel:#101935;--cell:#070b18;--text:#eaf3ff;--dim:#8fa3c7}
+html{background:var(--bg);scroll-padding-top:env(safe-area-inset-top,0px);overscroll-behavior-y:none}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;min-height:100dvh;background:transparent;color:var(--text);font-family:'Cinzel',Georgia,serif;display:flex;justify-content:center;padding:24px 16px;overflow-x:hidden}
+/* winter glow top-left, autumn ember bottom-right */
+.bg{position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(ellipse at 10% 0,var(--bg2) 0,transparent 58%),radial-gradient(ellipse at 95% 100%,var(--bg3) 0,transparent 58%),var(--bg)}
+.snow{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.snow i{position:absolute;top:-14px;border-radius:50%;background:#fff;opacity:.7;animation:fall linear infinite}
+.snow i.lf{border-radius:0 100% 0 100%}
+@keyframes fall{to{transform:translate3d(var(--dx),105vh,0) rotate(var(--rot,0deg))}}
+@media (prefers-reduced-motion:reduce){.snow{display:none}}
+.wrap{position:relative;z-index:1;width:100%;max-width:760px}
+
+/* title lockup: 4 realms */
+h1{margin:4px 0 6px;text-align:center;font-weight:700}
+.realms{display:grid;grid-template-columns:repeat(4,1fr);align-items:start;gap:10px}
+.realm{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;padding:0 4px}
+.realm+.realm::before{content:"";position:absolute;left:-5px;top:2px;bottom:2px;width:2px;background:linear-gradient(180deg,transparent,rgba(191,232,255,.7) 30%,rgba(255,157,77,.7) 70%,transparent)}
+.ic{height:36px;display:flex;align-items:center;justify-content:center}
+.ic svg{display:block}
+.snowr .ic svg{filter:drop-shadow(0 0 8px rgba(111,214,245,.8))}
+.maple .ic svg{filter:drop-shadow(0 0 8px rgba(255,140,60,.8))}
+.sunr .ic svg{filter:drop-shadow(0 0 8px rgba(249,226,125,.8))}
+.flame .ic svg{filter:drop-shadow(0 0 8px rgba(255,90,54,.85))}
+.nm{display:block;text-align:center;font-family:'Cinzel Decorative','Cinzel',Georgia,serif;font-size:clamp(.9rem,3.5vw,1.4rem);letter-spacing:.03em;line-height:1.15;-webkit-background-clip:text;background-clip:text;color:transparent}
+.snowr .nm{background-image:linear-gradient(180deg,#ffffff,#9fdcff);filter:drop-shadow(0 0 10px rgba(111,214,245,.5))}
+.maple .nm{background-image:linear-gradient(180deg,#ffe29a,#ff9d4d 55%,#e0522d);filter:drop-shadow(0 0 10px rgba(255,140,60,.5))}
+.sunr .nm{background-image:linear-gradient(180deg,#fffbe0,#f9e27d 50%,#8fd3a8);filter:drop-shadow(0 0 10px rgba(249,226,125,.45))}
+.flame .nm{background-image:linear-gradient(180deg,#ff9b73,#f0372d 55%,#a3101f);filter:drop-shadow(0 0 10px rgba(255,90,54,.5))}
+@media (max-width:560px){
+  .realms{grid-template-columns:1fr 1fr;row-gap:18px}
+  .realm:nth-child(3)::before{display:none}
+}
+.ttl{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:16px;font-family:'Cinzel',Georgia,serif;font-weight:800;font-size:clamp(.85rem,3.2vw,1.2rem);letter-spacing:.4em;text-transform:uppercase;color:var(--text)}
+.ttl::before,.ttl::after{content:"";flex:1;max-width:90px;height:1px}
+.ttl::before{background:linear-gradient(90deg,transparent,#bfe8ff)}
+.ttl::after{background:linear-gradient(90deg,#ff9d4d,transparent)}
+.sub{text-align:center;color:var(--dim);font-size:.75rem;letter-spacing:.3em;text-transform:uppercase;margin:10px 0 12px}
+
+/* jump links: wrap onto multiple lines, no side scroll */
+.jump{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:0 0 16px;padding:2px}
+.jump a{font-size:.62rem;font-weight:600;letter-spacing:.16em;text-transform:uppercase;text-decoration:none;color:var(--c);border:1px solid var(--c);border-radius:999px;padding:6px 11px;background:rgba(16,25,53,.75)}
+.jump a:hover,.jump a:focus-visible{box-shadow:0 0 12px -2px var(--c);color:var(--text);outline:none}
+.jump .j-ms{--c:var(--c-ms)}.jump .j-rec{--c:var(--c-rec)}.jump .j-evt{--c:var(--c-evt)}.jump .j-dgn{--c:var(--c-dgn)}.jump .j-ssn{--c:var(--c-ssn)}.jump .j-gft{--c:var(--c-gift)}.jump .j-lnk{--c:var(--c-link)}
+
+.panel{border:2px solid transparent;background:linear-gradient(180deg,var(--panel),#0b1229) padding-box,linear-gradient(90deg,#bfe8ff,#ff9d4d) border-box;border-radius:14px;box-shadow:0 0 0 4px #000,0 0 0 6px #5b5470,-14px 0 34px rgba(111,214,245,.18),14px 0 34px rgba(255,140,60,.18);padding:22px 14px}
+.day{text-align:center;font-size:1.05rem;letter-spacing:.35em;color:var(--dim);text-transform:uppercase}
+.daynum{text-align:center;font-weight:800;font-size:clamp(4rem,18vw,7.5rem);line-height:1;margin:4px 0 16px;background:linear-gradient(90deg,#bfe8ff,#ffe3b8,#ff9d4d);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 14px rgba(255,190,120,.3))}
+.clock{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.cell{background:var(--cell);border:1px solid rgba(191,232,255,.45);border-radius:8px;padding:10px 4px;text-align:center}
+.cell b{display:block;font-size:clamp(1.6rem,7vw,2.8rem);font-variant-numeric:tabular-nums}
+.cell span{font-size:.65rem;letter-spacing:.25em;color:var(--dim);text-transform:uppercase}
+.next{text-align:center;color:var(--dim);font-size:.75rem;margin-top:14px;letter-spacing:.15em;font-variant-numeric:tabular-nums}
+.next div+div{margin-top:5px}
+
+.sec{margin-top:30px;scroll-margin-top:16px}
+.sec.mls{--c:var(--c-ms)}.sec.rec{--c:var(--c-rec)}.sec.evt{--c:var(--c-evt)}.sec.dgn{--c:var(--c-dgn)}.sec.ssn{--c:var(--c-ssn)}.sec.gft{--c:var(--c-gift)}.sec.lnk{--c:var(--c-link)}
+h2{font-family:'Cinzel Decorative','Cinzel',Georgia,serif;color:var(--c);text-align:center;margin:0 0 4px;font-size:1.3rem;letter-spacing:.1em;text-shadow:0 0 14px var(--c)}
+.hint{text-align:center;color:var(--dim);font-size:.65rem;letter-spacing:.2em;text-transform:uppercase;margin-bottom:12px}
+.rule{height:2px;background:linear-gradient(90deg,transparent,var(--c),transparent);margin:0 auto 14px;max-width:320px}
+.card{background:var(--panel);border:1px solid var(--c);border-left:5px solid var(--c);border-radius:8px;padding:12px 14px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;box-shadow:0 0 12px -6px var(--c)}
+.card .n,.dg .n{font-weight:800;color:var(--c)}
+.card .d,.dg .d{font-size:.7rem;color:var(--dim);letter-spacing:.15em;text-transform:uppercase}
+.card .t{font-variant-numeric:tabular-nums;font-size:1.1rem}
+.card.done{opacity:.55}
+.card.live{box-shadow:0 0 18px -3px var(--c);background:linear-gradient(90deg,rgba(111,227,176,.1),var(--panel))}
+a.card{text-decoration:none;color:var(--c);font-weight:800;letter-spacing:.05em;display:block}
+a.card:hover{box-shadow:0 0 18px -2px var(--c);color:var(--text)}
+a.card small{display:block;color:var(--dim);font-weight:600;font-size:.7rem;letter-spacing:.1em;margin-top:2px}
+.empty{text-align:center;color:var(--dim)}
+/* dungeons (expandable) */
+.dg{background:var(--panel);border:1px solid var(--c);border-left:5px solid var(--c);border-radius:8px;margin-bottom:10px;box-shadow:0 0 12px -6px var(--c)}
+.dg[open]{box-shadow:0 0 18px -4px var(--c)}
+.dg summary{list-style:none;cursor:pointer;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.dg summary::-webkit-details-marker{display:none}
+.dg summary:focus-visible{outline:2px solid var(--c);outline-offset:2px;border-radius:6px}
+.dg .st{display:flex;align-items:center;gap:12px;font-variant-numeric:tabular-nums;font-size:1rem}
+.dg .st::after{content:"";width:8px;height:8px;border-right:2px solid var(--c);border-bottom:2px solid var(--c);transform:rotate(45deg);transition:transform .2s;margin-bottom:3px}
+.dg[open] .st::after{transform:rotate(-135deg);margin-bottom:-3px}
+.dg .body{padding:12px 14px 14px;border-top:1px dashed var(--c)}
+.dg p{margin:0 0 12px;font-size:.85rem;line-height:1.55;font-weight:600}
+.dg dl{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;margin:0;font-size:.85rem}
+.dg dt{color:var(--dim);letter-spacing:.12em;text-transform:uppercase;font-size:.65rem;align-self:center}
+.dg dd{margin:0;font-weight:600}
+/* stable countdown layout: no wrapping decisions based on timer width */
+.card,.dg summary{flex-wrap:nowrap}
+.card>div:first-child,.dg summary>div:first-child{flex:1 1 0;min-width:0}
+.card .t,.dg .st{flex:none;white-space:nowrap;font-variant-numeric:tabular-nums lining-nums;font-feature-settings:"tnum","lnum"}
+.card .t{min-width:16ch;text-align:right}
+.dg .st span{display:inline-block;min-width:16ch;text-align:right}
+.dg .st::after{margin-left:auto}
+@media (max-width:560px){
+  .card,.dg summary{flex-direction:column;align-items:stretch;gap:6px}
+  .card .t{min-width:0;text-align:left}
+  .dg .st{justify-content:space-between}
+  .dg .st span{min-width:0;text-align:left}
+}
+/* gift codes */
+.gc{background:var(--panel);border:1px solid var(--c);border-left:5px solid var(--c);border-radius:8px;padding:12px 14px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:12px;box-shadow:0 0 12px -6px var(--c)}
+.gc .info{flex:1 1 0;min-width:0}
+.gc .code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-weight:700;font-size:1.05rem;letter-spacing:.08em;color:var(--c);word-break:break-all}
+.gc .rw{font-size:.75rem;font-weight:600;margin-top:2px}
+.gc .ex{font-size:.65rem;color:var(--dim);letter-spacing:.12em;text-transform:uppercase;margin-top:4px}
+.gc button{flex:none;min-width:88px;font:inherit;font-size:.7rem;font-weight:800;letter-spacing:.15em;text-transform:uppercase;color:#0b1229;background:var(--c);border:0;border-radius:6px;padding:10px 14px;cursor:pointer}
+.gc button:hover:not(:disabled){box-shadow:0 0 14px -2px var(--c)}
+.gc button:focus-visible{outline:2px solid var(--text);outline-offset:2px}
+.gc button.ok{background:var(--c-ssn)}
+.gc button:disabled{background:transparent;color:var(--dim);border:1px solid var(--dim);cursor:not-allowed}
+.gc.exp{opacity:.6}
+.gc.exp .code{text-decoration:line-through}
+/* milestones timeline: horizontal on wide screens, vertical on phones */
+.tl{overflow-x:auto;padding:4px 0 8px;scrollbar-width:thin}
+.tl-track{display:flex;min-width:calc(var(--n,5) * 96px)}
+.tl-hint{text-align:center;color:var(--dim);font-size:.62rem;letter-spacing:.2em;text-transform:uppercase;margin-top:2px}
+.tl-hint[hidden]{display:none}
+.mn{flex:1 1 0;min-width:96px;padding:0 4px;text-align:center}
+.mn .lv{font-weight:800;font-size:1.2rem;color:var(--c);text-shadow:0 0 12px var(--c);line-height:1.2}
+.mn .lv small{font-size:.6rem;letter-spacing:.2em;color:var(--dim);text-shadow:none;margin-right:2px}
+.mn .rail{position:relative;height:22px;margin:6px 0 4px}
+.mn .rail::before{content:"";position:absolute;left:0;right:0;top:50%;height:2px;margin-top:-1px;background:linear-gradient(90deg,rgba(255,143,192,.3),rgba(255,143,192,.7),rgba(255,143,192,.3))}
+.mn:first-child .rail::before{left:50%}
+.mn:last-child .rail::before{right:50%}
+.mn .dot{position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:var(--bg);border:2px solid var(--c)}
+.mn.reached .dot{background:var(--c);box-shadow:0 0 12px var(--c)}
+.mn .mt{font-size:.7rem;line-height:1.4;font-weight:600;letter-spacing:.04em}
+@media (max-width:560px){
+  .tl{overflow:visible}
+  .tl-track{flex-direction:column;min-width:0}
+  .mn{display:grid;grid-template-columns:5.4rem 22px 1fr;column-gap:10px;align-items:center;min-width:0;padding:7px 0;text-align:left}
+  .mn .lv{text-align:right;font-size:1.05rem}
+  .mn .rail{height:auto;align-self:stretch;margin:0}
+  .mn .rail::before{left:50%;right:auto;top:0;bottom:0;width:2px;height:auto;margin:0 0 0 -1px;background:linear-gradient(180deg,rgba(255,143,192,.35),rgba(255,143,192,.7),rgba(255,143,192,.35))}
+  .mn:first-child .rail::before{left:50%;top:50%}
+  .mn:last-child .rail::before{right:auto;bottom:50%}
+  .mn .mt{font-size:.78rem}
+}
+</style>
+</head>
+<body>
+<div class="bg"></div>
+<div class="snow" id="snow"></div>
+<div class="wrap">
+  <h1>
+    <span class="realms">
+
+      <span class="realm snowr">
+        <span class="ic">
+          <svg width="54" height="33" viewBox="0 0 64 40" aria-hidden="true">
+            <g fill="#cfeeff" stroke="#ffffff" stroke-width="1">
+              <path id="p" d="M32 3C41 14 41 28 32 37 23 28 23 14 32 3Z"/>
+              <use href="#p" transform="rotate(-32 32 37)" fill="#8fd0f2"/>
+              <use href="#p" transform="rotate(32 32 37)" fill="#8fd0f2"/>
+              <use href="#p" transform="rotate(-62 32 37)" fill="#5aa9e0"/>
+              <use href="#p" transform="rotate(62 32 37)" fill="#5aa9e0"/>
+            </g>
+          </svg>
+        </span>
+        <span class="nm">Snowlotus</span>
+      </span>
+
+      <span class="realm maple">
+        <span class="ic">
+          <svg width="34" height="34" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 1L14.2 6 18 4.5 17 10.5 22 9.5 19 14 21 15.5 13 17 13 23 11 23 11 17 3 15.5 5 14 2 9.5 7 10.5 6 4.5 9.8 6Z" fill="#ff9d4d" stroke="#ffd2a1" stroke-width=".8" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span class="nm">Mapledawn</span>
+      </span>
+
+      <span class="realm sunr">
+        <span class="ic">
+          <svg width="34" height="34" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="4.6" fill="#f9e27d" stroke="#fffbe0" stroke-width=".8"/>
+            <path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1" stroke="#f9e27d" stroke-width="1.6" stroke-linecap="round" fill="none"/>
+          </svg>
+        </span>
+        <span class="nm">Sunmist Vale</span>
+      </span>
+
+      <span class="realm flame">
+        <span class="ic">
+          <svg width="34" height="34" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 2C13 6 18 8.5 18 14a6 6 0 0 1-12 0c0-3 1.7-4.7 3-6.2.3 1.6 1.2 2.4 2 2.7C11.3 8.3 11 5 12 2z" fill="#f0372d" stroke="#ff9b73" stroke-width=".8" stroke-linejoin="round"/>
+            <path d="M12 19.5a2.8 2.8 0 0 1-2.8-2.8c0-1.5 1.1-2.4 1.9-3.5.3.9.8 1.3 1.3 1.6.5.4 1.4 1.2 1.4 1.9a2.8 2.8 0 0 1-1.8 2.8z" fill="#ffd36b"/>
+          </svg>
+        </span>
+        <span class="nm">Flame Dancer</span>
+      </span>
+
+    </span>
+    <span class="ttl" id="ttl">Season Timer</span>
+  </h1>
+  <div class="sub">How long since the season started</div>
+
+  <nav class="jump" aria-label="Jump to section">
+    <a class="j-ms" href="#sec-milestones">Milestones</a>
+    <a class="j-rec" href="#sec-recurring">Recurring</a>
+    <a class="j-evt" href="#sec-events">Events</a>
+    <a class="j-dgn" href="#sec-dungeons">Dungeons</a>
+    <a class="j-ssn" href="#sec-seasonal">Seasonal</a>
+    <a class="j-gft" href="#sec-codes">Gift Codes</a>
+    <a class="j-lnk" href="#sec-links">Links</a>
+  </nav>
+
+  <div class="panel">
+    <div class="day" id="daylbl">Season Day</div>
+    <div class="daynum" id="day">--</div>
+    <div class="clock">
+      <div class="cell"><b id="h">--</b><span>Hours</span></div>
+      <div class="cell"><b id="m">--</b><span>Minutes</span></div>
+      <div class="cell"><b id="s">--</b><span>Seconds</span></div>
+    </div>
+    <div class="next">
+      <div id="server"></div>
+      <div id="next"></div>
+    </div>
+  </div>
+
+  <div class="sec mls" id="sec-milestones">
+    <h2>Milestones</h2><div class="hint">Level progression</div><div class="rule"></div>
+    <div class="tl" id="tl"><div class="tl-track" id="milestones"></div></div>
+    <div class="tl-hint" id="tlhint" hidden>Scroll sideways &rarr;</div>
+  </div>
+
+  <div class="sec rec" id="sec-recurring">
+    <h2>Recurring Events</h2><div class="hint">Repeats on a cycle</div><div class="rule"></div>
+    <div id="recurring"></div>
+  </div>
+
+  <div class="sec evt" id="sec-events">
+    <h2>Server Events</h2><div class="hint">One-time milestones</div><div class="rule"></div>
+    <div id="events"></div>
+  </div>
+
+  <div class="sec dgn" id="sec-dungeons">
+    <h2>Dungeons</h2><div class="hint">Tap to expand</div><div class="rule"></div>
+    <div id="dungeons"></div>
+  </div>
+
+  <div class="sec ssn" id="sec-seasonal">
+    <h2>Seasonal Events</h2><div class="hint">Limited-time events</div><div class="rule"></div>
+    <div id="seasonal"></div>
+  </div>
+
+  <div class="sec gft" id="sec-codes">
+    <h2>Gift Codes</h2><div class="hint">Tap to copy</div><div class="rule"></div>
+    <div id="codes"></div>
+    <p class="gc-note">Using an Apple Device? <a href="https://webcp01.boltray.com/zjcs/act/202607/exch/" target="_blank" rel="noopener noreferrer">Redeem here</a></p>
+  </div>
+
+  <div class="sec lnk" id="sec-links">
+    <h2>Helpful Links</h2><div class="hint">Guides &amp; tools</div><div class="rule"></div>
+    <div id="links"></div>
+  </div>
+</div>
+  
+<script src="shared-data.js"></script>
+<script>
+// (SEASONAL and GIFT_CODES come from shared-data.js)
+// =====================================================================
+//  TIMER RESETS  (the only lines you edit to reset a timer)
+//  Dates are in Eastern time. month is 1-12.
+//
+//  SEASON_NUMBER -> shown in the title ("Season 2 Timer"). Update by hand.
+//  SEASON_START  -> the date Season Day 1 begins (at ROLLOVER_HOUR below).
+//                   Event/dungeon day numbers count from here (Day 1 = this
+//                   date), so update them for the new season too.
+//  SERVER_START  -> (rare) when the server launched. Leave it alone when only
+//                   the season resets: total server time keeps counting.
+// =====================================================================
+const SEASON_NUMBER = 2;
+const SEASON_START = { year: 2026, month: 11, day: 4 };
+const SERVER_START = { year: 2026, month: 9, day: 18 };
+// =====================================================================
+
+// ===== MILESTONES (timeline, evenly spaced) =====
+// level = shown at the top | title = short text below
+// day   = (optional) season day it's reached; the dot lights up once that day arrives
+const MILESTONES = [
+  { level: 106, title: "Tier 4 Class unlocks" },
+  { level: 108, title: "Fantomon Evolution unlocks" },
+  { level: 110, title: "Champion 2 rank up" },
+  { level: 116, title: "Split Mirage unlocks" },
+  { level: 120, title: "Champion 3 rank up" },
+  { level: 130, title: "Warlord's Rest unlocks", day: 14 },
+  { level: 131, title: "Seasonal Power unlocks" }
+];
+
+// ===== RECURRING EVENTS =====
+// day   = first season day it happens (Day 1 = SEASON_START)
+// every = repeat interval in days
+const RECURRING = [
+  { name: "Server Tournament preparation begins", day: 4,  every: 7 },
+  { name: "Nexus Tournament preparation begins",  day: 5,  every: 14 },
+  { name: "Weekly Reset",                         day: 6,  every: 7 },
+  { name: "Grand Treasure Hunt resets",           day: 4,  every: 7 },
+  { name: "Pilgrimage Pass resets",               day: 10, every: 14 },
+  { name: "Void Rift event",                      day: 5,  every: 14 },
+  { name: "Chaos Invasion event",                 day: 12, every: 14 }
+];
+
+// ===== SERVER EVENTS (one-time): name + day =====
+const EVENTS = [
+  { name: "Acme Nexus opens",              day: 15 },
+  { name: "Second Gacha releases",         day: 32 },
+  { name: "Pandarial releases",            day: 46 },
+  { name: "End of season 2 (approximate)", day: 67 }
+];
+
+// ===== DUNGEONS (tap to expand) =====
+// name  = dungeon name
+// day   = (optional) day it opens; shows a countdown, then "Open"
+// desc  = (optional) short description paragraph
+// info  = (optional) list of ["Label", "Value"] rows
+const DUNGEONS = [
+  { name: "Demonseal Gorge", day: 1,
+desc: "A gorge that once imprisoned legions of monsters. Its seal now falters.",
+info: [["Level Requirement", "100"],["Normal", "none"], ["Hard", "2.35M"]] },
+  { name: "Warlord's Rest", day: 14,
+desc: "Famed generals rest in peace here. The place is now overrun by monsters.",
+info: [["Level Requirement", "130"],["Normal", "3.55M"], ["Hard", "5M"], ["Nightmare", "6M"]] },
+  { name: "Cloudcrest Temple", day: 27,
+desc: "A temple embrace by lush greenery and drifting clouds. Now in ruins, it's former grandeur still lingers.",
+info: [["Normal", "6.2M"], ["Hard", "7.7M"], ["Nightmare", "9.8M"]] },
+  { name: "Bladeshire", day: 40,
+desc: "The shire stands firm atop a spiritual leyline. A guardian of time, watching over the ancient kingdom.",
+info: [["Normal", "10M"], ["Hard", "12.5M"], ["Nightmare", "15.8M"]] },
+  { name: "Celestship", day: 53,
+desc: "A massive warship shaped like a fortress. Once a legendary \"weapon\" in the Loong Haven's conquest.",
+info: [["Normal", "16.5M"], ["Hard", "20M"], ["Nightmare", "24.5M"], ["Purgatory", "40M"] ] }
+];
+
+// ===== LINKS: name + url (+ optional note) =====
+const LINKS = [
+  { name: "Our Nexus Discord", url: "https://discord.gg/erKNThSsj7", note: "Join the discord for current members of our shared servers." },
+  { name: "Nexus 41 Discord", url: "https://discord.gg/76cSrUFAbR", note: "Join the Discord with future members of our Nexus" },
+  { name: "Primostar Calculator", url: "https://kakotheris.neocities.org/primostar-calculator", note: "Calculate your Primordial Star rewards before the end of the season" },
+  { name: "Experience Calculator", url: "https://swordxstaff-compass.com/xp-calculator", note: "Calculate approximately how long it would take to reach a certain level" },
+  { name: "Generic Game Calendar", url: "https://qymaple.github.io/sxs-research-global/maple-sxs-timeline.html", note: "Raw Calendar Data" },
+  { name: "Guides and Calculators", url: "https://eog.gg/games/sword-x-staff/", note: "Tons of Guides and Builds" },
+  { name: "Datamined Information", url: "https://purrwikimania.vercel.app/index.html", note: "Info Datamined directly from the code" }
+];
+// ======================================================
+
+const TZ = "America/New_York";   // Eastern time (EST/EDT as observed)
+const ROLLOVER_HOUR = 8;         // every season day (and every event/expiry) happens at 8:00 AM Eastern
+
+function tzOffset(ms){
+  const p = {};
+  new Intl.DateTimeFormat("en-US",{timeZone:TZ,hourCycle:"h23",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit"})
+    .formatToParts(new Date(ms)).forEach(x=>p[x.type]=x.value);
+  return Date.UTC(+p.year,+p.month-1,+p.day,+p.hour,+p.minute,+p.second) - Math.floor(ms/1000)*1000;
+}
+function wallTime(y,mo,d,hour){ // UTC ms of hour:00 Eastern on the given calendar date
+  const guess = Date.UTC(y,mo-1,d,hour,0,0);
+  let t = guess - tzOffset(guess);
+  t = guess - tzOffset(t);
+  return t;
+}
+// start (UTC ms) of season day n (Day 1 = SEASON_START at the reset hour)
+function dayStart(n){
+  return wallTime(SEASON_START.year, SEASON_START.month, SEASON_START.day + (n - 1), ROLLOVER_HOUR);
+}
+const SERVER_MS = wallTime(SERVER_START.year, SERVER_START.month, SERVER_START.day, ROLLOVER_HOUR);
+
+// "YYYY-MM-DD" -> UTC ms at the reset hour (NaN if invalid)
+function dateTime(str){
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(str||""));
+  return m ? wallTime(+m[1], +m[2], +m[3], ROLLOVER_HOUR) : NaN;
+}
+const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+function fmtDate(str){
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(str||""));
+  return m ? MONTHS[+m[2]-1] + " " + (+m[3]) + ", " + m[1] : "";
+}
+
+function currentDay(now){
+  let n = Math.floor((now - dayStart(1))/86400000) + 1;
+  while (dayStart(n+1) <= now) n++;
+  while (dayStart(n) > now) n--;
+  return n;
+}
+const pad = x => String(x).padStart(2,"0");
+function split(ms){
+  let s = Math.max(0, Math.floor(ms/1000));
+  const d = Math.floor(s/86400); s%=86400;
+  const h = Math.floor(s/3600); s%=3600;
+  return { d, h, m: Math.floor(s/60), s: s%60 };
+}
+const esc = v => String(v).replace(/[&<>"]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fmt = ms => { const r = split(ms); return r.d+"d "+pad(r.h)+"h "+pad(r.m)+"m "+pad(r.s)+"s"; };
+const card = (name, label, txt, cls) =>
+  '<div class="card'+(cls?' '+cls:'')+'"><div><div class="n">'+esc(name)+'</div><div class="d">'+label+'</div></div><div class="t">'+txt+'</div></div>';
+
+const el = id => document.getElementById(id);
+const TITLE = "Season " + SEASON_NUMBER + " Timer";
+el("ttl").textContent = TITLE;
+document.title = TITLE;
+
+// next season day a recurring event happens
+function nextOccurrence(e, cur, now){
+  const k = Math.max(0, Math.ceil((cur - e.day) / e.every));
+  let n = e.day + k * e.every;
+  while (dayStart(n) <= now) n += e.every;
+  return n;
+}
+function tick(){
+  const now = Date.now();
+  const n = currentDay(now);
+
+  if (n < 1){ // season hasn't started yet: count down to Day 1
+    const r = split(dayStart(1) - now);
+    el("daylbl").textContent = "Season Starts In (Days)";
+    el("day").textContent = r.d;
+    el("h").textContent = pad(r.h);
+    el("m").textContent = pad(r.m);
+    el("s").textContent = pad(r.s);
+    el("next").textContent = "Day 1 dawns in " + fmt(dayStart(1) - now);
+  } else {
+    const t = split(now - dayStart(n));
+    const nx = split(dayStart(n+1) - now);
+    el("daylbl").textContent = "Season Day";
+    el("day").textContent = n;
+    el("h").textContent = pad(t.h);
+    el("m").textContent = pad(t.m);
+    el("s").textContent = pad(t.s);
+    el("next").textContent = "Day "+(n+1)+" dawns in "+pad(nx.h)+":"+pad(nx.m)+":"+pad(nx.s);
+  }
+
+  const sv = now - SERVER_MS;
+  el("server").textContent = sv < 0 ? "Server launches in "+fmt(-sv) : "Total server time: "+fmt(sv);
+
+  // milestones: light up reached ones
+  document.querySelectorAll("#milestones [data-day]").forEach(x=>{
+    x.classList.toggle("reached", n >= +x.dataset.day);
+  });
+
+  const rec = RECURRING.map(e=>({e, d:nextOccurrence(e,n,now)})).sort((a,b)=>dayStart(a.d)-dayStart(b.d));
+  el("recurring").innerHTML = rec.length ? rec.map(x=>
+    card(x.e.name, "Next: Day "+x.d+" &middot; every "+x.e.every+" days", fmt(dayStart(x.d)-now), "")).join("")
+    : '<div class="empty">No recurring events.</div>';
+
+  const list = [...EVENTS].sort((a,b)=>a.day-b.day);
+  el("events").innerHTML = list.length ? list.map(e=>{
+    const diff = dayStart(e.day) - now;
+    return card(e.name, "Day "+e.day, diff<=0 ? "Underway!" : fmt(diff), diff<=0 ? "done" : "");
+  }).join("") : '<div class="empty">No events scheduled.</div>';
+
+  const ssn = [...SEASONAL].sort((a,b)=>(dateTime(a.start)||0)-(dateTime(b.start)||0));
+  el("seasonal").innerHTML = ssn.length ? ssn.map(s=>{
+    const st = dateTime(s.start), hasStart = !isNaN(st);
+    const en = dateTime(s.end),   hasEnd   = !isNaN(en);
+    const endTxt = hasEnd ? "Ends " + fmtDate(s.end) : "";
+    if (hasStart && now < st) return card(s.name, "Starts "+fmtDate(s.start)+(hasEnd ? " &middot; "+endTxt : ""), fmt(st-now), "");
+    if (!hasEnd)  return card(s.name, hasStart ? "Started "+fmtDate(s.start) : "Live now", "Live", "live");
+    if (now < en) return card(s.name, "Live &middot; "+endTxt, fmt(en-now), "live");
+    return card(s.name, "Ended " + fmtDate(s.end), "Ended", "done");
+  }).join("") : '<div class="empty">No seasonal events.</div>';
+
+  // gift codes: update expiry text in place (so copy buttons aren't re-rendered)
+  document.querySelectorAll("#codes .gc").forEach(x=>{
+    const t = +x.dataset.exp, ex = x.querySelector(".ex"), b = x.querySelector("button");
+    if (!t){ ex.textContent = "No expiry listed"; return; }
+    const diff = t - now;
+    if (diff <= 0){
+      if (!x.classList.contains("exp")){ x.classList.add("exp"); b.disabled = true; b.textContent = "Expired"; }
+      ex.textContent = "Expired " + x.dataset.date;
+    } else {
+      const r = split(diff);
+      ex.textContent = "Expires " + x.dataset.date + " · " + (r.d > 0 ? r.d+"d "+pad(r.h)+"h" : pad(r.h)+"h "+pad(r.m)+"m") + " left";
+    }
+  });
+
+  // dungeon countdowns (updated in place so expanded cards stay open)
+  document.querySelectorAll("#dungeons [data-day]").forEach(s=>{
+    const diff = dayStart(+s.dataset.day) - now;
+    s.textContent = diff <= 0 ? "Open" : fmt(diff);
+  });
+}
+
+// milestones render once (the dots are updated in tick)
+el("milestones").innerHTML = MILESTONES.map(m=>
+  '<div class="mn"'+(m.day!==undefined&&m.day!==null?' data-day="'+esc(m.day)+'"':'')+'>'+
+  '<div class="lv"><small>Lv</small> '+esc(m.level)+'</div>'+
+  '<div class="rail"><i class="dot"></i></div>'+
+  '<div class="mt">'+esc(m.title)+'</div></div>'
+).join("") || '<div class="empty">No milestones yet.</div>';
+el("milestones").style.setProperty("--n", MILESTONES.length);
+
+// show a "scroll sideways" hint only if the (desktop) timeline overflows
+function checkTl(){
+  const t = el("tl");
+  el("tlhint").hidden = !(t.scrollWidth > t.clientWidth + 2);
+}
+window.addEventListener("resize", checkTl);
+checkTl();
+
+// dungeons render once so open/closed state isn't reset every second
+el("dungeons").innerHTML = DUNGEONS.map(d=>{
+  const hasDay = d.day !== undefined && d.day !== null;
+  const rows = (d.info||[]).map(r=>'<dt>'+esc(r[0])+'</dt><dd>'+esc(r[1])+'</dd>').join("");
+  return '<details class="dg"><summary><div><div class="n">'+esc(d.name)+'</div>'+
+    (hasDay?'<div class="d">Opens Day '+esc(d.day)+'</div>':'')+'</div>'+
+    '<div class="st">'+(hasDay?'<span data-day="'+esc(d.day)+'"></span>':'')+'</div></summary>'+
+    '<div class="body">'+(d.desc?'<p>'+esc(d.desc)+'</p>':'')+(rows?'<dl>'+rows+'</dl>':'')+'</div></details>';
+}).join("") || '<div class="empty">No dungeons listed.</div>';
+
+// gift codes render once; active first (soonest expiry), expired last
+(function(){
+  const now0 = Date.now();
+  const list = GIFT_CODES.map(g=>({g, t:dateTime(g.expires)}));
+  const rank = x => (!isNaN(x.t) && x.t <= now0) ? 2 : (isNaN(x.t) ? 1 : 0);
+  list.sort((a,b)=> rank(a)-rank(b) || (isNaN(a.t)?0:a.t) - (isNaN(b.t)?0:b.t));
+  el("codes").innerHTML = list.length ? list.map(x=>
+    '<div class="gc" data-exp="'+(isNaN(x.t)?'':x.t)+'" data-date="'+esc(fmtDate(x.g.expires))+'">'+
+    '<div class="info"><div class="code">'+esc(x.g.code)+'</div>'+
+    (x.g.reward?'<div class="rw">'+esc(x.g.reward)+'</div>':'')+
+    '<div class="ex"></div></div>'+
+    '<button type="button" data-code="'+esc(x.g.code)+'">Copy</button></div>'
+  ).join("") : '<div class="empty">No active gift codes.</div>';
+})();
+
+async function copyCode(text){
+  try { await navigator.clipboard.writeText(text); return true; }
+  catch (e) {
+    try { // fallback for browsers/frames that block the clipboard API
+      const ta = document.createElement("textarea");
+      ta.value = text; ta.setAttribute("readonly","");
+      ta.style.cssText = "position:fixed;top:0;left:0;opacity:0";
+      document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, text.length);
+      const ok = document.execCommand("copy");
+      ta.remove();
+      return ok;
+    } catch (e2) { return false; }
+  }
+}
+el("codes").addEventListener("click", async ev=>{
+  const b = ev.target.closest("button[data-code]");
+  if (!b || b.disabled) return;
+  const ok = await copyCode(b.dataset.code);
+  b.textContent = ok ? "Copied!" : "Copy failed";
+  b.classList.toggle("ok", ok);
+  setTimeout(()=>{ if (!b.disabled){ b.textContent = "Copy"; b.classList.remove("ok"); } }, 1600);
+});
+
+el("links").innerHTML = LINKS.filter(l=>/^https?:\/\//i.test(l.url)).map(l=>
+  '<a class="card" href="'+esc(l.url)+'" target="_blank" rel="noopener noreferrer">&#10048; '+esc(l.name)+(l.note?'<small>'+esc(l.note)+'</small>':'')+'</a>'
+).join("") || '<div class="empty">No links yet.</div>';
+
+(function(){ // falling snow + autumn leaves
+  const box = el("snow"), leaves = ["#ff9d4d","#e0622d","#c9792b","#f2b24a"];
+  for (let i=0;i<40;i++){
+    const f = document.createElement("i"), leaf = i%3===0;
+    const s = leaf ? 6+Math.random()*6 : 2+Math.random()*4;
+    f.className = leaf ? "lf" : "";
+    f.style.cssText = "left:"+Math.random()*100+"%;width:"+s+"px;height:"+s+"px;animation-duration:"+(8+Math.random()*10)+"s;animation-delay:-"+Math.random()*14+"s;--dx:"+(Math.random()*90-45)+"px;--rot:"+(Math.random()*720-360)+"deg;opacity:"+(.4+Math.random()*.5)+(leaf?";background:"+leaves[i%leaves.length]:"");
+    box.appendChild(f);
+  }
+})();
+tick(); setInterval(tick, 1000);
+</script>
+</body>
+</html>
