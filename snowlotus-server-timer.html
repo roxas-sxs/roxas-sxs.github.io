@@ -444,7 +444,7 @@ function tick(){
   }
 
   const sv = now - SERVER_MS;
-  el("server").textContent = sv < 0 ? "Server launches in "+fmt(-sv) : "Total server time: "+fmt(sv);
+  el("server").textContent = sv < 0 ? "Server launches in "+fmt(-sv) : "Snowlotus total server time: "+fmt(sv);
 
   // milestones: light up reached ones
   document.querySelectorAll("#milestones [data-day]").forEach(x=>{
