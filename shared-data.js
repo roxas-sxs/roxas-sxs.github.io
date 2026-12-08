@@ -10,8 +10,7 @@
 // start = date it starts, end = date it ends (give every event both dates)
 const SEASONAL = [
   { name: "Haunted Carnival", start: "2026-10-25", end: "2026-11-15" },
-  { name: "Clockwork Vitalis", start: "2026-11-15", end: "2026-11-30" },
-  { name: "Slime Collab", start: "2026-12-01", end: "2026-12-27" }
+  { name: "Slime Collab", start: "2026-12-01", end: "2026-12-12" }
 ];
 
 // ===== GIFT CODES =====
