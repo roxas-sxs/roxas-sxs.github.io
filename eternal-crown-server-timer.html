@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0d0a1f">
-<title>Eternal Crown Timer</title>
+<title>Server Timer</title>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Cormorant+Garamond:wght@600;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#0d0a1f;--bg2:#2a1659;--panel:#16112e;--cell:#0a0818;--text:#f4efe2;--dim:#a79fc4;--gold:#f2c14e;--gold2:#fff1b8;
@@ -20,7 +20,12 @@ body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -10%,va
 .wrap{width:100%;max-width:720px}
 .hero{text-align:center}
 .hero svg{filter:drop-shadow(0 0 14px rgba(242,193,78,.6))}
-h1{font-family:'Cinzel',Georgia,serif;font-weight:800;margin:6px 0 4px;font-size:clamp(1.6rem,7vw,2.6rem);letter-spacing:.14em;text-transform:uppercase;background:linear-gradient(180deg,var(--gold2),var(--gold) 60%,#b9822a);-webkit-background-clip:text;background-clip:text;color:transparent}
+h1{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:14px 22px;margin:6px 0 10px;font-weight:800}
+.emb{display:flex;flex-direction:column;align-items:center;gap:4px}
+.nm{font-family:'Cinzel',Georgia,serif;font-weight:800;font-size:clamp(1.25rem,5.6vw,2rem);letter-spacing:.14em;text-transform:uppercase;background:linear-gradient(180deg,var(--gold2),var(--gold) 60%,#b9822a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.nm.sea{background:linear-gradient(180deg,#e2f8ff,#5fd0f5 60%,#1f7fc4);-webkit-background-clip:text;background-clip:text;color:transparent}
+.emb.sea svg{filter:drop-shadow(0 0 14px rgba(95,208,245,.6))}
+.sep{align-self:center;color:var(--gold);font-style:normal;font-size:.8rem;opacity:.8}
 .sub{color:var(--dim);font-size:.8rem;letter-spacing:.3em;text-transform:uppercase;margin:0 0 16px}
 .jump{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:0 0 18px}
 .jump a{font-family:'Cinzel',serif;font-size:.6rem;font-weight:600;letter-spacing:.16em;text-transform:uppercase;text-decoration:none;color:var(--c);border:1px solid var(--c);border-radius:999px;padding:6px 11px;background:rgba(22,17,46,.8)}
@@ -79,14 +84,13 @@ a.card small{display:block;color:var(--dim);font-weight:600;font-size:.85rem;mar
 .mn:first-child .rail::before{top:50%}.mn:last-child .rail::before{bottom:50%}
 .mn .dot{position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:var(--bg);border:2px solid var(--c)}
 .mn.reached .dot{background:var(--c);box-shadow:0 0 12px var(--c)}
-@media (max-width:560px){.card{flex-direction:column;align-items:stretch;gap:6px}.t{min-width:0;text-align:left}}
+@media (max-width:560px){.sep{display:none}.card{flex-direction:column;align-items:stretch;gap:6px}.t{min-width:0;text-align:left}}
 </style>
 </head>
 <body>
 <div class="wrap">
   <div class="hero">
-    <svg width="64" height="48" viewBox="0 0 64 48" aria-hidden="true"><path d="M6 40 L2 12 L19 26 L32 6 L45 26 L62 12 L58 40Z" fill="#f2c14e" stroke="#fff1b8" stroke-width="1.5" stroke-linejoin="round"/><rect x="6" y="40" width="52" height="5" rx="1.5" fill="#b9822a"/><circle cx="2" cy="11" r="3" fill="#fff1b8"/><circle cx="32" cy="5" r="3.5" fill="#f08fc0"/><circle cx="62" cy="11" r="3" fill="#fff1b8"/></svg>
-    <h1 id="ttl">Eternal Crown</h1>
+    <h1 id="ttl"><span class="emb"><svg width="64" height="48" viewBox="0 0 64 48" aria-hidden="true"><path d="M6 40 L2 12 L19 26 L32 6 L45 26 L62 12 L58 40Z" fill="#f2c14e" stroke="#fff1b8" stroke-width="1.5" stroke-linejoin="round"/><rect x="6" y="40" width="52" height="5" rx="1.5" fill="#b9822a"/><circle cx="2" cy="11" r="3" fill="#fff1b8"/><circle cx="32" cy="5" r="3.5" fill="#fff1b8"/><circle cx="62" cy="11" r="3" fill="#fff1b8"/></svg><span class="nm">Eternal Crown</span></span><i class="sep" aria-hidden="true">&#9670;</i><span class="emb sea"><svg width="64" height="48" viewBox="0 0 64 48" aria-hidden="true"><path d="M32 41 L6 27 Q2 13 17 9 Q24 4 32 6 Q40 4 47 9 Q62 13 58 27Z" fill="#3aa9e0" stroke="#e2f8ff" stroke-width="1.5" stroke-linejoin="round"/><path d="M32 41 L13 12 M32 41 L23 7 M32 41 L32 6 M32 41 L41 7 M32 41 L51 12" stroke="#17639e" stroke-width="1.5" stroke-linecap="round" fill="none"/><rect x="22" y="40" width="20" height="5" rx="1.5" fill="#17639e"/><circle cx="32" cy="5" r="3.5" fill="#e2f8ff"/><circle cx="3" cy="14" r="3" fill="#e2f8ff"/><circle cx="61" cy="14" r="3" fill="#e2f8ff"/><path d="M2 46 Q9 42 16 46 T30 46" stroke="#5fd0f5" stroke-width="1.5" fill="none" stroke-linecap="round" opacity=".8"/><path d="M34 46 Q41 42 48 46 T62 46" stroke="#5fd0f5" stroke-width="1.5" fill="none" stroke-linecap="round" opacity=".8"/></svg><span class="nm sea">Shellshore</span></span></h1>
     <div class="sub" id="sub">Season Timer</div>
   </div>
   <nav class="jump" aria-label="Jump to section">
@@ -198,7 +202,7 @@ const fmt = ms => { const r = split(ms); return r.d+"d "+pad(r.h)+"h "+pad(r.m)+
 const card = (name,label,txt,cls) => '<div class="card'+(cls?' '+cls:'')+'"><div><div class="n">'+esc(name)+'</div><div class="d">'+label+'</div></div><div class="t">'+txt+'</div></div>';
 const el = id => document.getElementById(id);
 el("sub").textContent = "Season " + SEASON_NUMBER + " Timer";
-document.title = "Eternal Crown · Season " + SEASON_NUMBER + " Timer";
+document.title = "Eternal Crown & Shellshore · Season " + SEASON_NUMBER + " Timer";
 
 function nextOccurrence(e,cur,now){
   let n = e.day + Math.max(0, Math.ceil((cur - e.day)/e.every)) * e.every;
@@ -219,7 +223,7 @@ function tick(){
     el("next").textContent = "Day "+(n+1)+" begins in "+pad(nx.h)+":"+pad(nx.m)+":"+pad(nx.s);
   }
   const sv = now - SERVER_MS;
-  el("server").textContent = sv < 0 ? "Server launches in "+fmt(-sv) : "Total server time: "+fmt(sv);
+  el("server").textContent = sv < 0 ? "Server launches in "+fmt(-sv) : "Eternal Crown total server time: "+fmt(sv);
   document.querySelectorAll("#milestones [data-day]").forEach(x=>x.classList.toggle("reached", n >= +x.dataset.day));
 
   const rec = RECURRING.map(e=>({e,d:nextOccurrence(e,n,now)})).sort((a,b)=>dayStart(a.d)-dayStart(b.d));
