@@ -21,7 +21,7 @@ const SEASONAL = [
 const GIFT_CODES = [
   { code: "ASTRID", reward: "", expires: "2026-12-01" },
   { code: "MUMPKIN", reward: "", expires: "2026-11-17" },
-  { code: "CARNIVAL", reward: "", expires: "2026-11-10" },
+  { code: "FREYA", reward: "", expires: "2026-12-15" },
   { code: "HALLOWEEN", reward: "", expires: "2026-11-03" },
   { code: "SXSTENSURA", reward: "", expires: "" },
   { code: "SS000", reward: "", expires: "" },
