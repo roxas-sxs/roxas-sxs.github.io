@@ -19,10 +19,8 @@ const SEASONAL = [
 // expires = date it expires, or "" for no expiry
 // Expired codes show "Expired", disable the copy button, and sort to the bottom.
 const GIFT_CODES = [
-  { code: "ASTRID", reward: "", expires: "2026-12-01" },
-  { code: "MUMPKIN", reward: "", expires: "2026-11-17" },
+  { code: "GERALD", reward: "", expires: "2026-12-22" },
   { code: "FREYA", reward: "", expires: "2026-12-15" },
-  { code: "HALLOWEEN", reward: "", expires: "2026-11-03" },
   { code: "SXSTENSURA", reward: "", expires: "" },
   { code: "SS000", reward: "", expires: "" },
   { code: "SS777", reward: "", expires: "" },
