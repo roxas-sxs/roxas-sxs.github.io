@@ -97,6 +97,13 @@ body{position:relative}
 .skiptranslate>iframe,iframe.skiptranslate,#goog-gt-tt,.goog-te-balloon-frame{display:none!important}
 body{top:0!important}
 @media (max-width:560px){.hero{padding-top:34px}}
+  #sec-preview{margin:0 0 20px}
+#sec-preview a{display:block;text-align:center;text-decoration:none;padding:18px 16px;border-radius:14px;border:2px solid #fff1b8;background:linear-gradient(180deg,#fff1b8,#f2c14e 55%,#d99a2b);color:#1a1205;font:800 clamp(1.05rem,4.6vw,1.4rem)/1.35 'Cinzel',Georgia,serif;box-shadow:0 0 18px rgba(242,193,78,.6)}
+#sec-preview a:hover,#sec-preview a:focus-visible{filter:brightness(1.1);outline:3px solid #7fd4f2;outline-offset:3px}
+@media (prefers-reduced-motion:no-preference){
+  #sec-preview a{animation:preview-glow 2.4s ease-in-out infinite}
+  @keyframes preview-glow{50%{box-shadow:0 0 36px 6px rgba(242,193,78,.85)}}
+}
 </style>
 </head>
 <body>
@@ -135,8 +142,8 @@ body{top:0!important}
     <a style="--c:var(--c-gift)" href="#sec-codes">Gift Codes</a>
     <a style="--c:var(--c-link)" href="#sec-links">Links</a>
   </nav>
-  <div class="sec" id="sec-preview" style="--c:var(--c-gift);margin:0 0 18px">
-  <a class="card" href="/ec-coming-soon" style="text-align:center">New Season soon! Get a preview here</a>
+  <div id="sec-preview">
+  <a href="/ec-coming-soon">New Season soon! Get a preview here</a>
 </div>
   <div class="panel">
     <div class="day" id="daylbl">Season Day</div>
