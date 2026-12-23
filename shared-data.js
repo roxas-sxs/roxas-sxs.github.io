@@ -9,9 +9,7 @@
 // ===== SEASONAL EVENTS (limited-time) =====
 // start = date it starts, end = date it ends (give every event both dates)
 const SEASONAL = [
-  { name: "Starfrost Fete", start: "2026-12-18", end: "2027-01-07" },
-  { name: "Haunted Carnival", start: "2026-10-25", end: "2026-11-15" },
-  { name: "Slime Collab", start: "2026-12-01", end: "2026-12-12" },
+  { name: "Starfrost Fete", start: "2026-12-18", end: "2027-01-07" }
 ];
 
 // ===== GIFT CODES =====
