@@ -1,1 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#131110">
+<title>Nexus 47 Timer</title>
+<link href="https://fonts.googleapis.com/css2?family=Yuji+Boku&family=Yuji+Syuku&family=Alegreya:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#131110;--panel:#1f1c1a;--cell:#0b0a09;--text:#eee5d0;--dim:#b0a48e;--gold:#d9ae5f;--paper:#1f1c1a;--ink:#eee5d0;--seal:#c2382b;
+--c-ms:#ee93a8;--c-rec:#86c3dd;--c-evt:#eca264;--c-dgn:#bea2e0;--c-ssn:#83ccab;--c-gift:#d9ae5f;--c-link:#ddd3bf;
+color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{background:var(--bg);scroll-padding-top:env(safe-area-inset-top,0px)}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+*{box-sizing:border-box}
+body{margin:0;position:relative;top:0!important;min-height:100vh;background:linear-gradient(180deg,var(--sky),var(--bg) 520px);color:var(--text);font:500 1.08rem 'Alegreya',Georgia,serif;display:flex;justify-content:center;padding:56px 16px 28px;overflow-x:hidden}
+.wrap{width:100%;max-width:720px}
+h1,h2,.daynum,.cell b,.lv,.day,.jump a,.gc button,.tr select,.snum{font-family:'Yuji Syuku',Georgia,serif;font-weight:400}
+h1{text-align:center;font-weight:900;font-size:clamp(2.2rem,10vw,3.8rem);line-height:1.1;margin:0;text-shadow:0 3px 0 var(--ink)}
+h1::after{content:"";display:block;height:4px;max-width:320px;margin:10px auto;border-radius:4px;background:linear-gradient(90deg,var(--blade),var(--gold),var(--arcane))}
+.sub{text-align:center;color:var(--gold);margin:0 0 16px}
+.servers{list-style:none;margin:0 0 18px;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.servers li{background:var(--panel);border:1px solid var(--gold);border-radius:8px;padding:7px 6px;text-align:center;min-width:0;overflow-wrap:anywhere;line-height:1.2}
+.snum{display:block;color:var(--gold);font-weight:900;font-size:1.4rem}
+.servers .unknown{border-style:dashed;color:var(--dim)}
+.jump{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:0 0 18px}
+.jump a{font-size:.85rem;font-weight:700;text-decoration:none;color:var(--c);border:1px solid var(--c);border-radius:6px;padding:4px 11px;background:var(--panel)}
+.jump a:hover,.jump a:focus-visible{background:var(--c);color:var(--ink)}
+.panel{background:var(--paper);color:var(--ink);border:3px double #9a6f25;outline:4px solid var(--paper);border-radius:6px;padding:20px 14px;margin:0 4px}
+.day{text-align:center;font-weight:700;font-size:1.2rem}
+.daynum{text-align:center;font-weight:900;font-size:clamp(4rem,18vw,7rem);line-height:1;margin:0 0 14px}
+.clock{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.cell{background:var(--cell);color:var(--text);border-radius:6px;padding:8px 4px;text-align:center}
+.cell b{display:block;font-size:clamp(1.6rem,7vw,2.6rem);font-variant-numeric:tabular-nums}
+.cell span{font-size:.85rem;color:var(--dim)}
+.next{text-align:center;margin-top:12px;font-variant-numeric:tabular-nums}
+.sec{margin-top:32px;scroll-margin-top:16px}
+.mls{--c:var(--c-ms)}.rec{--c:var(--c-rec)}.evt{--c:var(--c-evt)}.dgn{--c:var(--c-dgn)}.ssn{--c:var(--c-ssn)}.gft{--c:var(--c-gift)}.lnk{--c:var(--c-link)}
+h2{font-weight:900;color:var(--c);text-align:center;margin:0;font-size:1.6rem}
+.hint{text-align:center;color:var(--dim);font-size:.95rem}
+.rule{height:2px;background:linear-gradient(90deg,transparent,var(--c),transparent);max-width:300px;margin:6px auto 14px}
+.card,.dg,.gc{background:var(--panel);border:1px solid var(--c);border-left-width:5px;border-radius:8px;margin-bottom:10px}
+.card,.gc,.dg summary{padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.card>div:first-child,.gc .info,.dg summary>div:first-child{flex:1 1 0;min-width:0}
+.n{font-weight:700;color:var(--c);font-size:1.15rem}
+.d,.gc .ex{font-size:.9rem;color:var(--dim)}
+.t{flex:none;white-space:nowrap;font-variant-numeric:tabular-nums lining-nums;min-width:16ch;text-align:right}
+.card.done{opacity:.55}
+.card.live{background:linear-gradient(90deg,rgba(127,224,171,.15),var(--panel))}
+a.card{display:block;text-decoration:none;color:var(--c);font-weight:700}
+a.card:hover{color:var(--text)}
+a.card small{display:block;color:var(--dim);font-weight:500;font-size:.9rem}
+.dg summary{list-style:none;cursor:pointer}
+.dg summary::-webkit-details-marker{display:none}
+.dg .st{white-space:nowrap;font-variant-numeric:tabular-nums}
+.dg .st::after{content:"";display:inline-block;width:8px;height:8px;margin-left:12px;border-right:2px solid var(--c);border-bottom:2px solid var(--c);transform:rotate(45deg)}
+.dg[open] .st::after{transform:rotate(-135deg)}
+.dg .body{padding:12px 14px 14px;border-top:1px dashed var(--c)}
+.dg p{margin:0 0 12px;line-height:1.5}
+.dg dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:0}
+.dg dt{color:var(--dim)}.dg dd{margin:0}
+.gc .code{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:700;color:var(--c);word-break:break-all}
+.gc button{flex:none;min-width:88px;font-size:.95rem;font-weight:700;color:var(--ink);background:var(--c);border:0;border-radius:6px;padding:9px 14px;cursor:pointer}
+.gc button.ok{background:var(--c-ssn)}
+.gc button:disabled{background:transparent;color:var(--dim);border:1px solid var(--dim);cursor:not-allowed}
+.gc.exp{opacity:.6}.gc.exp .code{text-decoration:line-through}
+.gc-note{text-align:center;color:var(--dim)}.gc-note a{color:var(--gold)}
+.mn{display:grid;grid-template-columns:5.2rem 22px 1fr;column-gap:10px;align-items:center;padding:7px 0}
+.mn .lv{text-align:right;font-weight:900;color:var(--c)}
+.mn .rail{position:relative;align-self:stretch}
+.mn .rail::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--c);opacity:.45}
+.mn:first-child .rail::before{top:50%}.mn:last-child .rail::before{bottom:50%}
+.mn .dot{position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:var(--bg);border:2px solid var(--c)}
+.mn.reached .dot{background:var(--c);box-shadow:0 0 12px var(--c)}
+.tr{position:absolute;top:12px;right:12px;z-index:10}
+.tr select{font-size:.85rem;font-weight:700;color:var(--gold);background:var(--panel);border:1px solid var(--gold);border-radius:6px;padding:5px 8px;cursor:pointer;max-width:150px}
+#gt-el{display:none}
+.skiptranslate>iframe,iframe.skiptranslate,#goog-gt-tt,.goog-te-balloon-frame{display:none!important}
+@media (max-width:560px){.servers{grid-template-columns:repeat(2,1fr)}.card{flex-direction:column;align-items:stretch;gap:6px}.t{min-width:0;text-align:left}}
 
+/* ===== Ink and brush theme ===== */
+:root{--stroke:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 24' preserveAspectRatio='none'%3E%3Cfilter id='r' x='-5%' y='-50%' width='110%' height='200%'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.02 .5' numOctaves='3'/%3E%3CfeDisplacementMap in='SourceGraphic' scale='9'/%3E%3C/filter%3E%3Cpath filter='url(%23r)' d='M8 14C20 4 60 6 120 8S230 5 292 10L270 13 288 15C220 17 150 14 90 17S20 22 8 14Z'/%3E%3C/svg%3E")}
+body{background:radial-gradient(ellipse at 15% 0,rgba(33,29,26,.13),transparent 45%),radial-gradient(ellipse at 100% 35%,rgba(33,29,26,.08),transparent 40%),var(--bg)}
+h1{font-family:'Yuji Boku',Georgia,serif;text-shadow:none}
+h1::after,.rule{height:18px;max-width:340px;margin:2px auto 14px;border-radius:0;background:var(--seal);-webkit-mask:var(--stroke) center/100% 100% no-repeat;mask:var(--stroke) center/100% 100% no-repeat}
+h1::after{background:var(--ink);height:24px}
+.rule{background:var(--c)}
+.sub{color:var(--seal);font-size:1.25rem}
+.servers li{border:2px solid var(--ink);border-radius:3px 12px 4px 10px}
+.snum{background:var(--seal);color:var(--paper);width:2.1rem;margin:0 auto 4px;border-radius:5px}
+.servers .unknown{border-color:var(--dim)}.unknown .snum{background:var(--dim)}
+.jump a{border-radius:3px 10px 4px 9px}.jump a:hover,.jump a:focus-visible{color:var(--paper)}
+.panel{border:2px solid var(--ink);outline:1px solid var(--ink);outline-offset:5px;border-radius:2px}
+.daynum{color:var(--seal)}
+.cell{color:var(--paper);border-radius:3px 14px 5px 12px}.cell span{color:#d8cdb5}
+.card,.dg,.gc{border-width:1px 1px 2px 6px;border-radius:2px 10px 3px 8px}
+.gc button{color:var(--paper)}
+.card.live{background:linear-gradient(90deg,rgba(44,102,80,.18),var(--panel))}
+
+/* dark ink stone */
+body{background:radial-gradient(ellipse at 15% 0,rgba(238,229,208,.09),transparent 45%),radial-gradient(ellipse at 100% 35%,rgba(238,229,208,.05),transparent 40%),var(--bg)}
+.sub{color:var(--gold)}
+.daynum{color:#e4574a}
+.snum,.cell,.cell span{color:#f6eedb}
+.gc button,.jump a:hover,.jump a:focus-visible{color:#131110}
+.unknown .snum{color:#131110}
+.card.live{background:linear-gradient(90deg,rgba(131,204,171,.14),var(--panel))}
+.cell{border:1px solid var(--dim)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="tr notranslate" translate="no">
+    <select id="lang" aria-label="Translate page">
+      <option value="">Translate</option><option value="en">English (original)</option><option value="es">Español</option><option value="fr">Français</option><option value="de">Deutsch</option><option value="pt">Português</option><option value="it">Italiano</option><option value="ru">Русский</option><option value="tr">Türkçe</option><option value="ar">العربية</option><option value="id">Bahasa Indonesia</option><option value="vi">Tiếng Việt</option><option value="th">ไทย</option><option value="ja">日本語</option><option value="ko">한국어</option><option value="zh-CN">简体中文</option>
+    </select>
+  </div>
+  <div id="gt-el"></div>
+  <h1 id="ttl" translate="no">Nexus 47 Timer</h1>
+  <div class="sub" id="sub">Season Timer</div>
+  <ul class="servers" id="servers" aria-label="Servers in this Nexus"></ul>
+  <nav class="jump" aria-label="Jump to section">
+    <a style="--c:var(--c-ms)" href="#sec-milestones">Milestones</a>
+    <a style="--c:var(--c-rec)" href="#sec-recurring">Recurring</a>
+    <a style="--c:var(--c-evt)" href="#sec-events">Events</a>
+    <a style="--c:var(--c-dgn)" href="#sec-dungeons">Dungeons</a>
+    <a style="--c:var(--c-ssn)" href="#sec-seasonal">Seasonal</a>
+    <a style="--c:var(--c-gift)" href="#sec-codes">Gift Codes</a>
+    <a style="--c:var(--c-link)" href="#sec-links">Links</a>
+  </nav>
+  <div class="panel">
+    <div class="day" id="daylbl">Season Day</div>
+    <div class="daynum" id="day" translate="no">--</div>
+    <div class="clock" translate="no">
+      <div class="cell"><b id="h">--</b><span>Hours</span></div>
+      <div class="cell"><b id="m">--</b><span>Minutes</span></div>
+      <div class="cell"><b id="s">--</b><span>Seconds</span></div>
+    </div>
+    <div class="next"><div><span id="serverLbl"></span> <span id="serverT" translate="no"></span></div><div><span id="nextLbl"></span> <span id="nextT" translate="no"></span></div></div>
+  </div>
+  <div class="sec mls" id="sec-milestones"><h2>Milestones</h2><div class="hint">Level progression</div><div class="rule"></div><div id="milestones"></div></div>
+  <div class="sec rec" id="sec-recurring"><h2>Recurring Events</h2><div class="hint">Repeats on a cycle</div><div class="rule"></div><div id="recurring"></div></div>
+  <div class="sec evt" id="sec-events"><h2>Server Events</h2><div class="hint">One-time milestones</div><div class="rule"></div><div id="events"></div></div>
+  <div class="sec dgn" id="sec-dungeons"><h2>Dungeons</h2><div class="hint">Tap to expand</div><div class="rule"></div><div id="dungeons"></div></div>
+  <div class="sec ssn" id="sec-seasonal"><h2>Seasonal Events</h2><div class="hint">Limited-time events</div><div class="rule"></div><div id="seasonal"></div></div>
+  <div class="sec gft" id="sec-codes"><h2>Gift Codes</h2><div class="hint">Tap to copy</div><div class="rule"></div><div id="codes" translate="no"></div>
+    <p class="gc-note">Using an Apple device? <a href="https://webcp01.boltray.com/zjcs/act/202607/exch/" target="_blank" rel="noopener noreferrer">Redeem here</a></p></div>
+  <div class="sec lnk" id="sec-links"><h2>Helpful Links</h2><div class="hint">Guides &amp; tools</div><div class="rule"></div><div id="links"></div></div>
+</div>
+<script src="shared-data.js"></script>
+<script>
+// (SEASONAL and GIFT_CODES come from shared-data.js)
+// ===== SERVERS: up to 16. Leave name "" if unknown; add a line for each new server =====
+const SERVERS = [
+  { num: 5, name: "Shellshore" },
+  { num: 6, name: "Eternal Crown" },
+  { num: 7, name: "" },
+  { num: 8, name: "" }
+];
+// ===== RESETS: edit only these (Eastern time, month 1-12) =====
+const SEASON_NUMBER = 1;
+const SEASON_START = { year: 2026, month: 11, day: 11 };
+const SERVER_START = { year: 2026, month: 11, day: 11 };
+// ==============================================================
+const MILESTONES = [
+  { level: 44, title: "Tier 2 Class unlocks" },
+  { level: 82, title: "Tier 3 Class unlocks" },
+  { level: 100, title: "Aquoorgin Shrine unlocks" },
+  { level: 101, title: "Seasonal Power unlocks" }
+];
+// day = first season day; every = repeat interval in days
+const RECURRING = [
+  { name: "Weekly Reset", day: 6, every: 7 },
+  { name: "Pilgrimage Pass resets", day: 15, every: 14 },
+  { name: "Void Rift event", day: 12, every: 14 },
+  { name: "Chaos Invasion event", day: 5, every: 14 }
+];
+const EVENTS = [
+  { name: "Cinder Ridge opens", day: 4 },
+  { name: "Season 1 Begins", day: 12 },
+  { name: "Aqualis opens", day: 12 },
+  { name: "Whaleback arrives", day: 26 },
+  { name: "End of season 1 (approximate)", day: 46 }
+];
+const DUNGEONS = [
+  { name: "Auroradrasil", day: 0,
+    desc: "Monsters hide in the shadows of this colossal tree. Venture deep into its branches to root them out!",
+    info: [["Normal", "none"], ["Hard", "36K"]] },
+  { name: "Mecha Summit", day: 4,
+    desc: "Face the trials of this ancient testing ground. Only the mightiest will claim ultimate victory!",
+    info: [["Normal", "none"], ["Hard", "180K"]] },
+  { name: "Ocean Palace Ruins", day: 12,
+    desc: "Once a tale from ancient scrolls. This Submerged palace now beckons with countless hidden treasures!",
+    info: [["Normal", "none"], ["Hard", "580K"]] },
+  { name: "Aquorigin Shrine", day: 24,
+    desc: "A sacred shrine for river deities. In its depths an ancient entity stands eternal watch.",
+    info: [["Level Requirement", "100"],["Normal", "930K"], ["Hard", "1.45M"], ["Nightmare", "2.05M"]] },
+  { name: "Hellhold", day: 33,
+    desc: "A ruined ancient city built overnight. It stands like a ghost-infested gateway, leading straight into the underworld.",
+    info: [["Normal", "2.25M"], ["Hard", "2.75M"], ["Nightmare", "3.9M"], ["Purgatory", "6.2M"]] }
+];
+const LINKS = [
+  { name: "Nexus Discord", url: "https://discord.gg/9uVRsyRujv", note: "Join our Diwcord for guides, get help or just yap." },
+  { name: "Primostar Calculator", url: "https://kakotheris.neocities.org/primostar-calculator", note: "Calculate your Primordial Star rewards before the season ends." },
+  { name: "Experience Calculator", url: "https://swordxstaff-compass.com/xp-calculator", note: "Estimate how long it takes to reach a level." },
+  { name: "Generic Game Calendar", url: "https://qymaple.github.io/sxs-research-global/maple-sxs-timeline.html", note: "Raw calendar data." },
+  { name: "Guides and Calculators", url: "https://eog.gg/games/sword-x-staff/", note: "Tons of guides and builds." },
+  { name: "Datamined Information", url: "https://purrwikimania.vercel.app/index.html", note: "Info datamined directly from the code." }
+];
+
+const TZ = "America/New_York", ROLLOVER_HOUR = 8;
+function tzOffset(ms){
+  const p = {};
+  new Intl.DateTimeFormat("en-US",{timeZone:TZ,hourCycle:"h23",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit"}).formatToParts(new Date(ms)).forEach(x=>p[x.type]=x.value);
+  return Date.UTC(+p.year,+p.month-1,+p.day,+p.hour,+p.minute,+p.second) - Math.floor(ms/1000)*1000;
+}
+function wallTime(y,mo,d,hour){
+  const g = Date.UTC(y,mo-1,d,hour,0,0);
+  let t = g - tzOffset(g); t = g - tzOffset(t); return t;
+}
+const dayStart = n => wallTime(SEASON_START.year, SEASON_START.month, SEASON_START.day + (n-1), ROLLOVER_HOUR);
+const SERVER_MS = wallTime(SERVER_START.year, SERVER_START.month, SERVER_START.day, ROLLOVER_HOUR);
+function dateTime(str){ const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(str||"")); return m ? wallTime(+m[1],+m[2],+m[3],ROLLOVER_HOUR) : NaN; }
+const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+function fmtDate(str){ const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(str||"")); return m ? MONTHS[+m[2]-1]+" "+(+m[3])+", "+m[1] : ""; }
+function currentDay(now){
+  let n = Math.floor((now - dayStart(1))/86400000) + 1;
+  while (dayStart(n+1) <= now) n++;
+  while (dayStart(n) > now) n--;
+  return n;
+}
+const pad = x => String(x).padStart(2,"0");
+function split(ms){ let s = Math.max(0, Math.floor(ms/1000)); const d = Math.floor(s/86400); s%=86400; const h = Math.floor(s/3600); s%=3600; return {d,h,m:Math.floor(s/60),s:s%60}; }
+const esc = v => String(v).replace(/[&<>"]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fmt = ms => { const r = split(ms); return r.d+"d "+pad(r.h)+"h "+pad(r.m)+"m "+pad(r.s)+"s"; };
+const card = (name,label,txt,cls) => '<div class="card'+(cls?' '+cls:'')+'"><div><div class="n">'+esc(name)+'</div><div class="d">'+label+'</div></div><div class="t" translate="no">'+txt+'</div></div>';
+const el = id => document.getElementById(id);
+// writes only when OUR value changed, so translated text isn't overwritten each second
+const setText = (n,v) => { v = String(v); if (n._v !== v){ n._v = v; n.textContent = v; } };
+function renderCards(id, items){
+  const box = el(id);
+  const key = items.map(i=>i.name+"|"+i.label+"|"+i.cls).join("§");
+  if (box._key !== key){
+    box._key = key;
+    box.innerHTML = items.map(i=>card(i.name,i.label,"",i.cls)).join("");
+  }
+  const ts = box.querySelectorAll(".t");
+  items.forEach((i,k)=>setText(ts[k], i.txt));
+}
+el("servers").innerHTML = SERVERS.map(s=>
+  '<li translate="no"'+(s.name?'':' class="unknown"')+'><span class="snum">'+esc(s.num)+'</span>'+esc(s.name||"???")+'</li>').join("");
+el("sub").textContent = "Season " + SEASON_NUMBER;
+document.title = "Nexus 47 Timer · Season " + SEASON_NUMBER;
+
+function nextOccurrence(e,cur,now){
+  let n = e.day + Math.max(0, Math.ceil((cur - e.day)/e.every)) * e.every;
+  while (dayStart(n) <= now) n += e.every;
+  return n;
+}
+function tick(){
+  const now = Date.now(), n = currentDay(now);
+  if (n < 1){
+    const r = split(dayStart(1) - now);
+    setText(el("daylbl"),"Season Starts In (Days)");
+    setText(el("day"),r.d); setText(el("h"),pad(r.h)); setText(el("m"),pad(r.m)); setText(el("s"),pad(r.s));
+    setText(el("nextLbl"),"Day 1 dawns in"); setText(el("nextT"),fmt(dayStart(1) - now));
+  } else {
+    const t = split(now - dayStart(n)), nx = split(dayStart(n+1) - now);
+    setText(el("daylbl"),"Season Day");
+    setText(el("day"),n); setText(el("h"),pad(t.h)); setText(el("m"),pad(t.m)); setText(el("s"),pad(t.s));
+    setText(el("nextLbl"),"Day "+(n+1)+" begins in"); setText(el("nextT"),pad(nx.h)+":"+pad(nx.m)+":"+pad(nx.s));
+  }
+  const sv = now - SERVER_MS;
+  setText(el("serverLbl"), sv < 0 ? "Servers launch in" : "Total server time:");
+  setText(el("serverT"), fmt(Math.abs(sv)));
+  document.querySelectorAll("#milestones [data-day]").forEach(x=>x.classList.toggle("reached", n >= +x.dataset.day));
+
+  const rec = RECURRING.map(e=>({e,d:nextOccurrence(e,n,now)})).sort((a,b)=>dayStart(a.d)-dayStart(b.d));
+  renderCards("recurring", rec.map(x=>({name:x.e.name,label:"Next: Day "+x.d+", every "+x.e.every+" days",cls:"",txt:fmt(dayStart(x.d)-now)})));
+
+  renderCards("events", [...EVENTS].sort((a,b)=>a.day-b.day).map(e=>{
+    const diff = dayStart(e.day) - now;
+    return {name:e.name,label:"Day "+e.day,cls:diff<=0?"done":"",txt:diff<=0?"Underway!":fmt(diff)};
+  }));
+
+  renderCards("seasonal", [...SEASONAL].sort((a,b)=>dateTime(a.start)-dateTime(b.start)).map(s=>{
+    const st = dateTime(s.start), en = dateTime(s.end), endTxt = "Ends "+fmtDate(s.end);
+    if (now < st) return {name:s.name,label:"Starts "+fmtDate(s.start)+". "+endTxt,cls:"",txt:fmt(st-now)};
+    if (now < en) return {name:s.name,label:"Live now. "+endTxt,cls:"live",txt:fmt(en-now)};
+    return {name:s.name,label:"Ended "+fmtDate(s.end),cls:"done",txt:"Ended"};
+  }));
+
+  document.querySelectorAll("#codes .gc").forEach(x=>{
+    const t = +x.dataset.exp, ex = x.querySelector(".ex"), b = x.querySelector("button");
+    if (!t){ setText(ex,"No expiry listed"); return; }
+    const diff = t - now;
+    if (diff <= 0){ if (!x.classList.contains("exp")){ x.classList.add("exp"); b.disabled = true; b.textContent = "Expired"; } setText(ex,"Expired " + x.dataset.date); }
+    else { const r = split(diff); setText(ex,"Expires "+x.dataset.date+", "+(r.d>0 ? r.d+"d "+pad(r.h)+"h" : pad(r.h)+"h "+pad(r.m)+"m")+" left"); }
+  });
+  document.querySelectorAll("#dungeons [data-day]").forEach(s=>{
+    const diff = dayStart(+s.dataset.day) - now;
+    setText(s, diff <= 0 ? "Open" : fmt(diff));
+  });
+}
+
+el("milestones").innerHTML = MILESTONES.map(m=>
+  '<div class="mn"'+(m.day!=null?' data-day="'+esc(m.day)+'"':'')+'><div class="lv">Lv '+esc(m.level)+'</div><div class="rail"><i class="dot"></i></div><div>'+esc(m.title)+'</div></div>').join("");
+
+el("dungeons").innerHTML = DUNGEONS.map(d=>{
+  const rows = (d.info||[]).map(r=>'<dt>'+esc(r[0])+'</dt><dd>'+esc(r[1])+'</dd>').join("");
+  return '<details class="dg"><summary><div><div class="n">'+esc(d.name)+'</div><div class="d">Opens Day '+esc(d.day)+'</div></div><div class="st"><span translate="no" data-day="'+esc(d.day)+'"></span></div></summary><div class="body">'+(d.desc?'<p>'+esc(d.desc)+'</p>':'')+(rows?'<dl>'+rows+'</dl>':'')+'</div></details>';
+}).join("");
+
+(function(){
+  const now0 = Date.now();
+  const list = GIFT_CODES.map(g=>({g,t:dateTime(g.expires)}));
+  const rank = x => (!isNaN(x.t) && x.t <= now0) ? 2 : (isNaN(x.t) ? 1 : 0);
+  list.sort((a,b)=>rank(a)-rank(b) || (isNaN(a.t)?0:a.t)-(isNaN(b.t)?0:b.t));
+  el("codes").innerHTML = list.map(x=>
+    '<div class="gc" data-exp="'+(isNaN(x.t)?'':x.t)+'" data-date="'+esc(fmtDate(x.g.expires))+'"><div class="info"><div class="code">'+esc(x.g.code)+'</div>'+(x.g.reward?'<div>'+esc(x.g.reward)+'</div>':'')+'<div class="ex" translate="no"></div></div><button type="button" data-code="'+esc(x.g.code)+'">Copy</button></div>').join("");
+})();
+async function copyCode(text){
+  try { await navigator.clipboard.writeText(text); return true; }
+  catch (e) {
+    try { const ta = document.createElement("textarea"); ta.value = text; ta.style.cssText = "position:fixed;top:0;left:0;opacity:0"; document.body.appendChild(ta); ta.select(); const ok = document.execCommand("copy"); ta.remove(); return ok; }
+    catch (e2) { return false; }
+  }
+}
+el("codes").addEventListener("click", async ev=>{
+  const b = ev.target.closest("button[data-code]");
+  if (!b || b.disabled) return;
+  const ok = await copyCode(b.dataset.code);
+  b.textContent = ok ? "Copied!" : "Copy failed"; b.classList.toggle("ok", ok);
+  setTimeout(()=>{ if (!b.disabled){ b.textContent = "Copy"; b.classList.remove("ok"); } }, 1600);
+});
+el("links").innerHTML = LINKS.filter(l=>/^https?:\/\//i.test(l.url)).map(l=>
+  '<a class="card" href="'+esc(l.url)+'" target="_blank" rel="noopener noreferrer">'+esc(l.name)+(l.note?'<small>'+esc(l.note)+'</small>':'')+'</a>').join("");
+tick(); setInterval(tick, 1000);
+
+// ===== Google Translate =====
+function googleTranslateElementInit(){
+  new google.translate.TranslateElement({pageLanguage:"en",autoDisplay:false},"gt-el");
+}
+function clearTranslateCookie(){
+  const past = "googtrans=;expires=Thu, 01 Jan 1970 00:00:00 UTC;path=/";
+  const h = location.hostname;
+  document.cookie = past;
+  document.cookie = past + ";domain=" + h;
+  document.cookie = past + ";domain=." + h;
+}
+// show the active language in the dropdown after a translated page loads
+(function(){
+  const m = /(?:^|;\s*)googtrans=\/[^/]+\/([^;]+)/.exec(document.cookie);
+  if (m){ const lang = decodeURIComponent(m[1]); if ([...el("lang").options].some(o=>o.value===lang)) el("lang").value = lang; }
+})();
+el("lang").addEventListener("change", e=>{
+  const v = e.target.value;
+  if (v === "en"){
+    // Google's own "restore" is unreliable, so drop its cookie and reload the original page
+    clearTranslateCookie();
+    location.reload();
+    return;
+  }
+  if (!v) return;
+  const combo = document.querySelector("select.goog-te-combo");
+  if (!combo) return;
+  combo.value = v;
+  combo.dispatchEvent(new Event("change"));
+});
+</script>
+<script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit" async></script>
+</body>
+</html>
