@@ -20,6 +20,7 @@ const SEASONAL = [
 const GIFT_CODES = [
   { code: "GERALD", reward: "", expires: "2026-12-22" },
   { code: "OPHELIA", reward: "", expires: "2026-12-29" },
+  { code: "SXSSEEYOUONPC", reward: "", expires: "" },
   { code: "SXSTENSURA", reward: "", expires: "" },
   { code: "SS000", reward: "", expires: "" },
   { code: "SS777", reward: "", expires: "" },
